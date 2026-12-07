@@ -5,7 +5,6 @@ import { createTask, deleteTask, deleteTaskAttachment, listTasks, updateTask, up
 import { taskAttachmentUrl } from '../../api/client'
 import { AttachmentView } from '../../components/AttachmentView'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { ErrorAlert } from '../../components/ErrorAlert'
 import { Field } from '../../components/Field'
 import { useAuth } from '../../contexts/AuthContext'
 import { useRealtimeTaskDeleted, useRealtimeTasks } from '../../contexts/ProjectRealtimeContext'
@@ -41,6 +40,7 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { toastError, toastWarning } from '@/store/toast.store'
 
 interface TodoTabProps {
   projectId: string
@@ -73,7 +73,6 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
   const isAdmin = user?.role === 'ADMIN'
   const { usage, refresh: refreshStorage } = useOrgStorage()
   const [tasks, setTasks] = useState<Task[]>([])
-  const [error, setError] = useState('')
   const [onlyMine, setOnlyMine] = useState(false)
   const [creatingIn, setCreatingIn] = useState<TaskStatus | null>(null)
   const [draggingId, setDraggingId] = useState<number | null>(null)
@@ -118,7 +117,7 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
     const accepted = files.filter((file) => !isOverUploadLimit(file.size))
     const rejected = files.length - accepted.length
     if (accepted.length === 0) {
-      setError('Arquivo excede o limite de 5 MB.')
+      toastError('Arquivo excede o limite de 5 MB.')
       return null
     }
     const quota = checkUploadQuota(
@@ -126,19 +125,17 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
       accepted.reduce((sum, file) => sum + file.size, 0),
     )
     if (quota.blocked) {
-      setError(quota.blocked)
+      toastError(quota.blocked)
       return null
     }
     if (quota.warning) {
-      setError(quota.warning)
+      toastWarning(quota.warning)
     } else if (rejected > 0) {
-      setError(
+      toastError(
         rejected === 1
           ? '1 arquivo acima de 5 MB foi ignorado.'
           : `${rejected} arquivos acima de 5 MB foram ignorados.`,
       )
-    } else {
-      setError('')
     }
     return accepted
   }
@@ -147,7 +144,7 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
     try {
       setTasks(await listTasks(projectId))
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível carregar as tarefas.'))
+      toastError(getErrorMessage(err, 'Não foi possível carregar as tarefas.'))
     }
   }
 
@@ -174,7 +171,6 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
       assigned_user_id: number
     },
   ) {
-    setError('')
     const created = await createTask(projectId, {
       title: payload.title,
       description: payload.description || undefined,
@@ -188,14 +184,13 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
 
   async function placeTask(task: Task, status: TaskStatus, index: number) {
     if (!canManageTask(task)) {
-      setError('Somente o administrador ou o responsável podem mover esta tarefa.')
+      toastError('Somente o administrador ou o responsável podem mover esta tarefa.')
       return
     }
     const currentIndex = columnTasks(task.status).findIndex((item) => item.id === task.id)
     if (task.status === status && currentIndex === index) {
       return
     }
-    setError('')
     setTasks((current) => {
       const moving = current.find((item) => item.id === task.id)
       if (!moving) {
@@ -222,7 +217,7 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
       const updated = await updateTask(projectId, task.id, { status, position: index })
       upsertTask(updated)
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível mover a tarefa.'))
+      toastError(getErrorMessage(err, 'Não foi possível mover a tarefa.'))
       await loadTasks()
     }
   }
@@ -237,7 +232,6 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
       status: TaskStatus
     },
   ) {
-    setError('')
     try {
       const updated = await updateTask(projectId, task.id, {
         title: payload.title,
@@ -248,18 +242,17 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
       })
       setTasks((current) => current.map((item) => (item.id === updated.id ? updated : item)))
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível atualizar a tarefa.'))
+      toastError(getErrorMessage(err, 'Não foi possível atualizar a tarefa.'))
     }
   }
 
   async function handleDelete(task: Task) {
-    setError('')
     try {
       await deleteTask(projectId, task.id)
       setTasks((current) => current.filter((item) => item.id !== task.id))
       void refreshStorage()
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível excluir a tarefa.'))
+      toastError(getErrorMessage(err, 'Não foi possível excluir a tarefa.'))
     }
   }
 
@@ -274,7 +267,6 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-[0.55rem]">
-      {error && <ErrorAlert>{error}</ErrorAlert>}
       <div className="mb-0 flex shrink-0 flex-wrap items-center justify-between gap-2">
         <p className="text-[0.92rem] leading-[1.45] text-muted-foreground">
           Arraste o card para cima, para baixo ou para outra coluna.
@@ -345,7 +337,7 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
                   members={members}
                   onCancel={() => setCreatingIn(null)}
                   onCreate={(payload) => handleCreate(status, payload)}
-                  onError={(message) => setError(message)}
+                  onError={(message) => toastError(message)}
                 />
               )}
               {creatingIn !== status && (
@@ -411,7 +403,7 @@ export function TodoTab({ projectId, members }: TodoTabProps) {
                       }
                     }}
                     onSave={(payload) => void handleSave(task, payload)}
-                    onError={(message) => setError(message)}
+                    onError={(message) => toastError(message)}
                     onTaskChange={upsertTask}
                     onGuardUpload={guardUpload}
                     onUploaded={() => void refreshStorage()}

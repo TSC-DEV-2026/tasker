@@ -14,7 +14,7 @@ export function Field({
 }) {
   return (
     <div className={cn('grid gap-[0.42rem]', className)}>
-      <Label className="text-sm font-semibold text-foreground">{label}</Label>
+      <Label className="text-sm text-foreground">{label}</Label>
       {children}
     </div>
   )

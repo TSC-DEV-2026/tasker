@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom'
 import { createProject, listProjects } from '../../api/projects'
 import { DeleteProjectDialog } from '../../components/DeleteProjectDialog'
 import { EditProjectDialog } from '../../components/EditProjectDialog'
-import { ErrorAlert } from '../../components/ErrorAlert'
 import { Field } from '../../components/Field'
 import { useAuth } from '../../contexts/AuthContext'
 import { useNotifications } from '../../contexts/NotificationsContext'
@@ -17,12 +16,12 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { toastError, toastSuccess } from '@/store/toast.store'
 
 export function DashboardPage() {
   const { user } = useAuth()
   const { unreadFor, syncFromProjects, markRead } = useNotifications()
   const [projects, setProjects] = useState<Project[]>([])
-  const [error, setError] = useState('')
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [creating, setCreating] = useState(false)
@@ -37,7 +36,7 @@ export function DashboardPage() {
       setProjects(items)
       syncFromProjects(items)
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível carregar os projetos.'))
+      toastError(getErrorMessage(err, 'Não foi possível carregar os projetos.'))
     }
   }
 
@@ -48,15 +47,15 @@ export function DashboardPage() {
   async function handleCreate(event: FormEvent) {
     event.preventDefault()
     setCreating(true)
-    setError('')
     try {
       await createProject({ name, description: description || undefined })
+      toastSuccess('Projeto criado.')
       setName('')
       setDescription('')
       setShowForm(false)
       await loadProjects()
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível criar o projeto.'))
+      toastError(getErrorMessage(err, 'Não foi possível criar o projeto.'))
     } finally {
       setCreating(false)
     }
@@ -78,8 +77,6 @@ export function DashboardPage() {
           </Button>
         )}
       </div>
-
-      {error && <ErrorAlert>{error}</ErrorAlert>}
 
       {showForm && isAdmin && (
         <Card className="mb-4">

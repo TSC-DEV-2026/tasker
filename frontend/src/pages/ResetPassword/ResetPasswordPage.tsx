@@ -2,20 +2,18 @@ import { type FormEvent, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { resetPassword } from '../../api/auth'
-import { ErrorAlert } from '../../components/ErrorAlert'
 import { Field } from '../../components/Field'
 import { PasswordField } from '../../components/PasswordField'
 import { PublicFrame } from '../../components/PublicFrame'
 import { getErrorMessage } from '../../utils/format'
 import { Button } from '@/components/ui/button'
+import { toastError, toastSuccess } from '@/store/toast.store'
 
 export function ResetPasswordPage() {
   const [params] = useSearchParams()
   const [token] = useState(() => params.get('token') || '')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   if (token && window.location.search.includes('token=')) {
@@ -24,22 +22,20 @@ export function ResetPasswordPage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setError('')
-    setMessage('')
     if (password !== confirm) {
-      setError('A confirmação não confere com a senha nova.')
+      toastError('A confirmação não confere com a senha nova.')
       return
     }
     if (!token) {
-      setError('Token ausente. Abra o link enviado por e-mail.')
+      toastError('Token ausente. Abra o link enviado por e-mail.')
       return
     }
     setSubmitting(true)
     try {
       const result = await resetPassword(token, password)
-      setMessage(result.message)
+      toastSuccess(result.message)
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível definir a senha.'))
+      toastError(getErrorMessage(err, 'Não foi possível definir a senha.'))
     } finally {
       setSubmitting(false)
     }
@@ -48,7 +44,6 @@ export function ResetPasswordPage() {
   return (
     <PublicFrame title="Definir senha">
       <form className="grid gap-4" onSubmit={(event) => void handleSubmit(event)}>
-        {error && <ErrorAlert>{error}</ErrorAlert>}
         <Field label="Senha nova">
           <PasswordField
             autoComplete="new-password"
@@ -69,7 +64,6 @@ export function ResetPasswordPage() {
             required
           />
         </Field>
-        {message ? <p className="text-sm">{message}</p> : null}
         <Button className="w-full" type="submit" disabled={submitting}>
           Salvar
         </Button>

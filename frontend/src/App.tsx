@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-
 
 import { AdminRoute, GuestRoute, ProtectedRoute } from './components/ProtectedRoute'
 import { GlobalLoader } from './components/GlobalLoader'
+import { Toaster } from './components/ui/toaster'
 import { AuthProvider } from './contexts/AuthContext'
 import { NotificationsProvider } from './contexts/NotificationsContext'
 import { AppLayout } from './layouts/AppLayout'
@@ -50,6 +51,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/projects" replace />} />
         </Routes>
       </BrowserRouter>
+      <Toaster />
     </AuthProvider>
   )
 }

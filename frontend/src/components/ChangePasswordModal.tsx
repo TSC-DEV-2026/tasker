@@ -2,7 +2,6 @@ import { type FormEvent, useState } from 'react'
 
 import { changePassword } from '../api/auth'
 import { Field } from './Field'
-import { ErrorAlert } from './ErrorAlert'
 import { PasswordField } from './PasswordField'
 import { getErrorMessage } from '../utils/format'
 import { Button } from '@/components/ui/button'
@@ -14,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { toastError, toastSuccess } from '@/store/toast.store'
 
 interface ChangePasswordModalProps {
   open: boolean
@@ -25,23 +25,22 @@ export function ChangePasswordModal({ open, onClose, onChanged }: ChangePassword
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (newPassword !== confirmPassword) {
-      setError('A confirmação não confere com a nova senha.')
+      toastError('A confirmação não confere com a nova senha.')
       return
     }
 
     setSaving(true)
-    setError('')
     try {
       await changePassword(currentPassword, newPassword)
+      toastSuccess('Senha alterada. Entre novamente.')
       await onChanged()
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível alterar a senha.'))
+      toastError(getErrorMessage(err, 'Não foi possível alterar a senha.'))
       setSaving(false)
     }
   }
@@ -56,7 +55,6 @@ export function ChangePasswordModal({ open, onClose, onChanged }: ChangePassword
               A senha é a mesma do Auther. Depois de salvar, você entra de novo com a senha nova.
             </DialogDescription>
           </DialogHeader>
-          {error && <ErrorAlert>{error}</ErrorAlert>}
           <Field label="Senha atual">
             <PasswordField
               value={currentPassword}

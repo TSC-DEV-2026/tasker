@@ -2,29 +2,25 @@ import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { forgotPassword } from '../../api/auth'
-import { ErrorAlert } from '../../components/ErrorAlert'
 import { Field } from '../../components/Field'
 import { PublicFrame } from '../../components/PublicFrame'
 import { getErrorMessage } from '../../utils/format'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { toastError, toastSuccess } from '@/store/toast.store'
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setError('')
-    setMessage('')
     setSubmitting(true)
     try {
       const result = await forgotPassword(email.trim())
-      setMessage(result.message)
+      toastSuccess(result.message)
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível enviar.'))
+      toastError(getErrorMessage(err, 'Não foi possível enviar.'))
     } finally {
       setSubmitting(false)
     }
@@ -33,7 +29,6 @@ export function ForgotPasswordPage() {
   return (
     <PublicFrame title="Esqueci a senha">
       <form className="grid gap-4" onSubmit={(event) => void handleSubmit(event)}>
-        {error && <ErrorAlert>{error}</ErrorAlert>}
         <Field label="E-mail">
           <Input
             type="email"
@@ -43,7 +38,6 @@ export function ForgotPasswordPage() {
             required
           />
         </Field>
-        {message ? <p className="text-sm">{message}</p> : null}
         <Button className="w-full" type="submit" disabled={submitting}>
           Enviar
         </Button>

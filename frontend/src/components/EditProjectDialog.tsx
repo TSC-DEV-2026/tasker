@@ -3,7 +3,6 @@ import { type FormEvent, useEffect, useState } from 'react'
 import { updateProject } from '../api/projects'
 import type { Project } from '../types'
 import { getErrorMessage } from '../utils/format'
-import { ErrorAlert } from './ErrorAlert'
 import { Field } from './Field'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,6 +15,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { toastError, toastSuccess } from '@/store/toast.store'
 
 interface EditProjectDialogProps {
   project: Project | null
@@ -32,7 +32,6 @@ export function EditProjectDialog({
 }: EditProjectDialogProps) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
-  const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -41,7 +40,6 @@ export function EditProjectDialog({
     }
     setName(project.name)
     setDescription(project.description ?? '')
-    setError('')
   }, [open, project])
 
   async function handleSubmit(event: FormEvent) {
@@ -50,16 +48,16 @@ export function EditProjectDialog({
       return
     }
     setSaving(true)
-    setError('')
     try {
       const updated = await updateProject(project.id, {
         name,
         description,
       })
+      toastSuccess('Projeto atualizado.')
       onSaved(updated)
       onOpenChange(false)
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível salvar o projeto.'))
+      toastError(getErrorMessage(err, 'Não foi possível salvar o projeto.'))
     } finally {
       setSaving(false)
     }
@@ -73,7 +71,6 @@ export function EditProjectDialog({
             <DialogTitle className="text-[1.05rem] font-semibold">Editar projeto</DialogTitle>
             <DialogDescription>Altere o nome e a descrição deste projeto.</DialogDescription>
           </DialogHeader>
-          {error && <ErrorAlert>{error}</ErrorAlert>}
           <Field label="Nome">
             <Input value={name} onChange={(event) => setName(event.target.value)} required />
           </Field>

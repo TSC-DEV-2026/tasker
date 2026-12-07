@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { getOverview } from '../../api/projects'
-import { ErrorAlert } from '../../components/ErrorAlert'
 import type { Overview } from '../../types'
 import { formatBytes, getErrorMessage, statusTitleClass } from '../../utils/format'
 import { storageForecastLabel } from '../../utils/storageForecast'
@@ -17,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { toastError } from '@/store/toast.store'
 
 function percent(done: number, total: number) {
   if (total <= 0) {
@@ -44,12 +44,11 @@ function storageLevel(pct: number): 'ok' | 'warning' | 'critical' {
 
 export function OverviewPage() {
   const [overview, setOverview] = useState<Overview | null>(null)
-  const [error, setError] = useState('')
 
   useEffect(() => {
     getOverview()
       .then(setOverview)
-      .catch((err) => setError(getErrorMessage(err, 'Não foi possível carregar o dashboard.')))
+      .catch((err) => toastError(getErrorMessage(err, 'Não foi possível carregar o dashboard.')))
   }, [])
 
   return (
@@ -61,8 +60,6 @@ export function OverviewPage() {
           </p>
         </div>
       </div>
-
-      {error && <ErrorAlert>{error}</ErrorAlert>}
 
       {overview && (
         <>

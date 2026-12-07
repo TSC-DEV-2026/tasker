@@ -5,7 +5,6 @@ import { deleteMessage, listMessages, sendMessage, updateMessage, uploadAttachme
 import { attachmentUrl } from '../../api/client'
 import { AttachmentView } from '../../components/AttachmentView'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { ErrorAlert } from '../../components/ErrorAlert'
 import { UserAvatar } from '../../components/UserAvatar'
 import { useAuth } from '../../contexts/AuthContext'
 import { useNotifications } from '../../contexts/NotificationsContext'
@@ -29,6 +28,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { toastError, toastWarning } from '@/store/toast.store'
 
 interface ChatTabProps {
   projectId: string
@@ -147,7 +147,6 @@ export function ChatTab({ projectId }: ChatTabProps) {
   const [messages, setMessages] = useState<Message[]>([])
   const [total, setTotal] = useState(0)
   const [content, setContent] = useState('')
-  const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadingOlder, setLoadingOlder] = useState(false)
@@ -185,7 +184,7 @@ export function ChatTab({ projectId }: ChatTabProps) {
         setMessages(data.items)
         setTotal(data.total)
       })
-      .catch((err) => setError(getErrorMessage(err, 'Não foi possível carregar o histórico.')))
+      .catch((err) => toastError(getErrorMessage(err, 'Não foi possível carregar o histórico.')))
       .finally(() => {
         if (active) {
           setLoading(false)
@@ -244,7 +243,6 @@ export function ChatTab({ projectId }: ChatTabProps) {
     const previousHeight = history?.scrollHeight ?? 0
     const previousTop = history?.scrollTop ?? 0
     setLoadingOlder(true)
-    setError('')
     try {
       const data = await listMessages(projectId, PAGE_SIZE, messages.length)
       skipScrollRef.current = true
@@ -253,7 +251,7 @@ export function ChatTab({ projectId }: ChatTabProps) {
       setTotal(data.total)
     } catch (err) {
       pendingJumpRef.current = null
-      setError(getErrorMessage(err, 'Não foi possível carregar mensagens anteriores.'))
+      toastError(getErrorMessage(err, 'Não foi possível carregar mensagens anteriores.'))
     } finally {
       setLoadingOlder(false)
     }
@@ -270,7 +268,6 @@ export function ChatTab({ projectId }: ChatTabProps) {
       return
     }
     setSending(true)
-    setError('')
     try {
       const sent = send(text, replyTo?.id)
       if (!sent) {
@@ -281,7 +278,7 @@ export function ChatTab({ projectId }: ChatTabProps) {
       setReplyTo(null)
       markRead(Number(projectId))
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível enviar a mensagem.'))
+      toastError(getErrorMessage(err, 'Não foi possível enviar a mensagem.'))
     } finally {
       setSending(false)
     }
@@ -291,7 +288,7 @@ export function ChatTab({ projectId }: ChatTabProps) {
     const accepted = files.filter((file) => !isOverUploadLimit(file.size))
     const rejected = files.length - accepted.length
     if (accepted.length === 0) {
-      setError('Arquivo excede o limite de 5 MB.')
+      toastError('Arquivo excede o limite de 5 MB.')
       return
     }
     const quota = checkUploadQuota(
@@ -300,10 +297,10 @@ export function ChatTab({ projectId }: ChatTabProps) {
         accepted.reduce((sum, file) => sum + file.size, 0),
     )
     if (quota.blocked) {
-      setError(quota.blocked)
+      toastError(quota.blocked)
       return
     }
-    setError(quota.warning ?? (rejected > 0 ? 'Arquivos acima de 5 MB foram ignorados.' : ''))
+    toastWarning(quota.warning ?? (rejected > 0 ? 'Arquivos acima de 5 MB foram ignorados.' : ''))
     setPendingFiles((current) => [...current, ...accepted])
     window.setTimeout(() => composerRef.current?.focus(), 0)
   }
@@ -312,7 +309,7 @@ export function ChatTab({ projectId }: ChatTabProps) {
     const accepted = files.filter((file) => !isOverUploadLimit(file.size))
     const rejected = files.length - accepted.length
     if (accepted.length === 0) {
-      setError('Arquivo excede o limite de 5 MB.')
+      toastError('Arquivo excede o limite de 5 MB.')
       return
     }
     const quota = checkUploadQuota(
@@ -320,11 +317,11 @@ export function ChatTab({ projectId }: ChatTabProps) {
       accepted.reduce((sum, file) => sum + file.size, 0),
     )
     if (quota.blocked) {
-      setError(quota.blocked)
+      toastError(quota.blocked)
       return
     }
     setSending(true)
-    setError(quota.warning ?? (rejected > 0 ? 'Arquivos acima de 5 MB foram ignorados.' : ''))
+    toastWarning(quota.warning ?? (rejected > 0 ? 'Arquivos acima de 5 MB foram ignorados.' : ''))
     try {
       let caption = content.trim() || undefined
       let replyId = replyTo?.id ?? null
@@ -340,27 +337,25 @@ export function ChatTab({ projectId }: ChatTabProps) {
       markRead(Number(projectId))
       await refreshStorage()
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível enviar o arquivo.'))
+      toastError(getErrorMessage(err, 'Não foi possível enviar o arquivo.'))
     } finally {
       setSending(false)
     }
   }
 
   async function handleEdit(message: Message, nextContent: string) {
-    setError('')
     try {
       appendMessage(await updateMessage(projectId, message.id, nextContent))
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível editar a mensagem.'))
+      toastError(getErrorMessage(err, 'Não foi possível editar a mensagem.'))
     }
   }
 
   async function handleDelete(message: Message) {
-    setError('')
     try {
       appendMessage(await deleteMessage(projectId, message.id))
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível excluir a mensagem.'))
+      toastError(getErrorMessage(err, 'Não foi possível excluir a mensagem.'))
     }
   }
 
@@ -467,7 +462,6 @@ export function ChatTab({ projectId }: ChatTabProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-[0.6rem]">
-      {error && <ErrorAlert>{error}</ErrorAlert>}
       <div
         className={cn(
           'grid min-h-0 flex-1 grid-rows-[1fr_auto] overflow-hidden rounded-lg border border-border bg-card',
