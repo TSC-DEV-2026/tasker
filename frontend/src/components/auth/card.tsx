@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 /** Card das telas públicas — cópia do Helper. */
 export function AuthCard({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-lg border border-border bg-card shadow-sm', className)} {...props} />
+  return <div className={cn('auth-space rounded-lg border border-border bg-card shadow-sm', className)} {...props} />
 }
 
 export function AuthCardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {

@@ -136,3 +136,17 @@ body:has(.project-workspace) {
     transition: none !important;
   }
 }
+
+/* Telas públicas: space-y no modo do Tailwind v3 (Helper) — margem no irmão seguinte */
+.auth-space :is(.space-y-1, .space-y-2, .space-y-4) > :not(:last-child) {
+  margin-block-end: 0;
+}
+.auth-space .space-y-1 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.25rem;
+}
+.auth-space .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.5rem;
+}
+.auth-space .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1rem;
+}
