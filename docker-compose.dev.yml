@@ -4,25 +4,25 @@
 #   docker compose -f docker-compose.dev.yml up -d
 #
 # DATABASE_URL no backend/.env:
-#   postgresql+psycopg://workhub:workhub@localhost:5432/workhub
+#   postgresql+psycopg://tasker:tasker@localhost:5432/tasker
 
-name: workhub-dev
+name: tasker-dev
 
 services:
-  workhub-db:
+  tasker-db:
     image: postgres:16-alpine
-    container_name: workhub-db
+    container_name: tasker-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: workhub
-      POSTGRES_PASSWORD: workhub
-      POSTGRES_DB: workhub
+      POSTGRES_USER: tasker
+      POSTGRES_PASSWORD: tasker
+      POSTGRES_DB: tasker
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U workhub -d workhub"]
+      test: ["CMD-SHELL", "pg_isready -U tasker -d tasker"]
       interval: 5s
       timeout: 5s
       retries: 10

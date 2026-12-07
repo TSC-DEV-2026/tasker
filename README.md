@@ -44,7 +44,7 @@ Edite o `.env` e defina pelo menos:
 
 ```env
 APP_ENV=development
-DATABASE_URL=postgresql+psycopg://workhub:workhub@localhost:5432/workhub
+DATABASE_URL=postgresql+psycopg://tasker:tasker@localhost:5432/tasker
 JWT_SECRET_KEY=uma-chave-longa-e-secreta
 ACCESS_TOKEN_EXPIRE_MINUTES=15
 REFRESH_TOKEN_EXPIRE_DAYS=180
@@ -60,7 +60,7 @@ FRONTEND_URL=http://localhost:5173
 
 O arquivo `.env` não deve ser versionado.
 
-A aplicação **não possui host de banco hardcoded**. Em desenvolvimento o Postgres sobe no Docker (`localhost:5432`). Em produção o Compose aponta para o serviço `workhub-db`.
+A aplicação **não possui host de banco hardcoded**. Em desenvolvimento o Postgres sobe no Docker (`localhost:5432`). Em produção o Compose aponta para o serviço `tasker-db`.
 
 ### Frontend
 
@@ -77,14 +77,14 @@ VITE_WS_URL=ws://localhost:8000
 ## PostgreSQL no Docker (desenvolvimento)
 
 ```powershell
-cd C:\Dev\workhub
+cd C:\Dev\tasker
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-Isso sobe o Postgres 16 em `localhost:5432` (usuário/senha `workhub`, banco `workhub`). Os dados ficam no volume Docker `workhub-dev_pgdata`.
+Isso sobe o Postgres 16 em `localhost:5432` (usuário/senha `tasker`, banco `tasker`). Os dados ficam no volume Docker `tasker-dev_pgdata`.
 
 ```env
-DATABASE_URL=postgresql+psycopg://workhub:workhub@localhost:5432/workhub
+DATABASE_URL=postgresql+psycopg://tasker:tasker@localhost:5432/tasker
 ```
 
 Para parar: `docker compose -f docker-compose.dev.yml down` (o volume permanece). Para apagar os dados: `docker compose -f docker-compose.dev.yml down -v`.
@@ -172,13 +172,13 @@ Se precisar das duas origens (localhost e IP), separe por vírgula.
 5. Suba os serviços escutando na rede:
 
 ```powershell
-cd C:\Dev\workhub\backend
+cd C:\Dev\tasker\backend
 .\.venv\Scripts\activate
 uvicorn main:app --reload --host 0.0.0.0
 ```
 
 ```powershell
-cd C:\Dev\workhub\frontend
+cd C:\Dev\tasker\frontend
 npm run dev -- --host
 ```
 
@@ -246,4 +246,4 @@ No desenvolvimento: só o Postgres vai no Docker (`docker-compose.dev.yml`). Fas
 
 No VPS: o stack completo (web + api + Postgres) segue o padrão do ClockUp. Guia: [docs/HOSTINGER.md](docs/HOSTINGER.md).
 
-Resumo em produção: `workhub.zioncor.com.br` → nginx do frontend; `/api` e `/ws` → FastAPI; Postgres só na rede Docker, sem porta pública.
+Resumo em produção: `tasker.zioncor.com.br` → nginx do frontend; `/api` e `/ws` → FastAPI; Postgres só na rede Docker, sem porta pública.

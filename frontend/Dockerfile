@@ -2,8 +2,8 @@
 FROM node:22-alpine AS build
 WORKDIR /app
 
-ARG VITE_API_URL=https://workhub.zioncor.com.br/api
-ARG VITE_WS_URL=wss://workhub.zioncor.com.br
+ARG VITE_API_URL=https://tasker.zioncor.com.br/api
+ARG VITE_WS_URL=wss://tasker.zioncor.com.br
 
 ENV VITE_API_URL=$VITE_API_URL \
     VITE_WS_URL=$VITE_WS_URL
