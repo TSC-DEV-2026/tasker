@@ -1,19 +1,19 @@
-import { type FormEvent, useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
-import { forgotPassword } from '../../api/auth'
-import { PublicFrame } from '../../components/PublicFrame'
-import { getErrorMessage } from '../../utils/format'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { forgotPassword } from '@/api/auth'
+import { AuthButton } from '@/components/auth/button'
+import { AuthInput } from '@/components/auth/input'
+import { AuthLabel } from '@/components/auth/label'
+import { PublicFrame } from '@/components/PublicFrame'
 import { toastError, toastSuccess } from '@/store/toast.store'
+import { getErrorMessage } from '@/utils/format'
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  async function handleSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault()
     setSubmitting(true)
     try {
@@ -28,22 +28,21 @@ export function ForgotPasswordPage() {
 
   return (
     <PublicFrame title="Esqueci a senha">
-      <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)}>
+      <form className="space-y-4" onSubmit={onSubmit}>
         <div className="space-y-2">
-          <Label htmlFor="email">E-mail</Label>
-          <Input
+          <AuthLabel htmlFor="email">E-mail</AuthLabel>
+          <AuthInput
             id="email"
             type="email"
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="h-10 min-h-10 py-0 text-sm placeholder:text-[#9ca3af] hover:border-border focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
             required
           />
         </div>
-        <Button type="submit" className="h-10 w-full" disabled={submitting}>
+        <AuthButton type="submit" className="w-full" disabled={submitting}>
           Enviar
-        </Button>
+        </AuthButton>
         <Link to="/login" className="block text-center text-sm text-muted-foreground">
           Voltar ao login
         </Link>

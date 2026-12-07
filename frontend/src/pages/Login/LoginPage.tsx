@@ -1,17 +1,14 @@
-import { type FormEvent, useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { PublicFrame } from '../../components/PublicFrame'
-import { useAuth } from '../../contexts/AuthContext'
-import { formatCpf, onlyDigits } from '../../utils/digits'
-import { getErrorMessage, homePath } from '../../utils/format'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { AuthButton } from '@/components/auth/button'
+import { AuthInput } from '@/components/auth/input'
+import { AuthLabel } from '@/components/auth/label'
+import { PublicFrame } from '@/components/PublicFrame'
+import { useAuth } from '@/contexts/AuthContext'
 import { toastError } from '@/store/toast.store'
-
-const loginFieldClass =
-  'h-10 min-h-10 py-0 text-sm placeholder:text-[#9ca3af] hover:border-border focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20'
+import { formatCpf, onlyDigits } from '@/utils/digits'
+import { getErrorMessage, homePath } from '@/utils/format'
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -20,7 +17,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  async function handleSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault()
     setSubmitting(true)
     try {
@@ -35,10 +32,10 @@ export function LoginPage() {
 
   return (
     <PublicFrame title="Entrar">
-      <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)}>
+      <form className="space-y-4" onSubmit={onSubmit}>
         <div className="space-y-2">
-          <Label htmlFor="cpf">CPF</Label>
-          <Input
+          <AuthLabel htmlFor="cpf">CPF</AuthLabel>
+          <AuthInput
             id="cpf"
             name="username"
             autoComplete="username"
@@ -46,26 +43,24 @@ export function LoginPage() {
             placeholder="000.000.000-00"
             value={cpf}
             onChange={(event) => setCpf(formatCpf(event.target.value))}
-            className={loginFieldClass}
             required
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="password">Senha</Label>
-          <Input
+          <AuthLabel htmlFor="password">Senha</AuthLabel>
+          <AuthInput
             id="password"
             name="password"
             type="password"
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className={loginFieldClass}
             required
           />
         </div>
-        <Button type="submit" className="h-10 w-full" disabled={submitting}>
+        <AuthButton type="submit" className="w-full" disabled={submitting}>
           Entrar
-        </Button>
+        </AuthButton>
         <Link to="/forgot-password" className="block text-center text-sm text-muted-foreground">
           Esqueci a senha
         </Link>

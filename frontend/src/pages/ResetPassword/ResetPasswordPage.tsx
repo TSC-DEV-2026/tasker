@@ -1,19 +1,17 @@
-import { type FormEvent, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
-import { resetPassword } from '../../api/auth'
-import { PublicFrame } from '../../components/PublicFrame'
-import { getErrorMessage } from '../../utils/format'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { resetPassword } from '@/api/auth'
+import { AuthButton } from '@/components/auth/button'
+import { AuthInput } from '@/components/auth/input'
+import { AuthLabel } from '@/components/auth/label'
+import { PublicFrame } from '@/components/PublicFrame'
 import { toastError, toastSuccess } from '@/store/toast.store'
-
-const fieldClass =
-  'h-10 min-h-10 py-0 text-sm placeholder:text-[#9ca3af] hover:border-border focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20'
+import { getErrorMessage } from '@/utils/format'
 
 export function ResetPasswordPage() {
   const [params] = useSearchParams()
+  const navigate = useNavigate()
   const [token] = useState(() => params.get('token') || '')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -23,7 +21,7 @@ export function ResetPasswordPage() {
     window.history.replaceState({}, '', '/reset-password')
   }
 
-  async function handleSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault()
     if (password !== confirm) {
       toastError('A confirmação não confere com a senha nova.')
@@ -37,6 +35,7 @@ export function ResetPasswordPage() {
     try {
       const result = await resetPassword(token, password)
       toastSuccess(result.message)
+      navigate('/login', { replace: true })
     } catch (err) {
       toastError(getErrorMessage(err, 'Não foi possível definir a senha.'))
     } finally {
@@ -46,10 +45,10 @@ export function ResetPasswordPage() {
 
   return (
     <PublicFrame title="Definir senha">
-      <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)}>
+      <form className="space-y-4" onSubmit={onSubmit}>
         <div className="space-y-2">
-          <Label htmlFor="password">Senha nova</Label>
-          <Input
+          <AuthLabel htmlFor="password">Senha nova</AuthLabel>
+          <AuthInput
             id="password"
             type="password"
             autoComplete="new-password"
@@ -57,13 +56,12 @@ export function ResetPasswordPage() {
             maxLength={72}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className={fieldClass}
             required
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="confirm">Confirmar senha</Label>
-          <Input
+          <AuthLabel htmlFor="confirm">Confirmar senha</AuthLabel>
+          <AuthInput
             id="confirm"
             type="password"
             autoComplete="new-password"
@@ -71,13 +69,12 @@ export function ResetPasswordPage() {
             maxLength={72}
             value={confirm}
             onChange={(event) => setConfirm(event.target.value)}
-            className={fieldClass}
             required
           />
         </div>
-        <Button type="submit" className="h-10 w-full" disabled={submitting}>
+        <AuthButton type="submit" className="w-full" disabled={submitting}>
           Salvar
-        </Button>
+        </AuthButton>
         <Link to="/login" className="block text-center text-sm text-muted-foreground">
           Ir para o login
         </Link>
