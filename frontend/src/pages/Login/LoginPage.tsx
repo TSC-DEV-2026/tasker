@@ -1,15 +1,17 @@
 import { type FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { Field } from '../../components/Field'
-import { PasswordField } from '../../components/PasswordField'
 import { PublicFrame } from '../../components/PublicFrame'
 import { useAuth } from '../../contexts/AuthContext'
 import { formatCpf, onlyDigits } from '../../utils/digits'
 import { getErrorMessage, homePath } from '../../utils/format'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { toastError } from '@/store/toast.store'
+
+const loginFieldClass =
+  'h-10 min-h-10 py-0 text-sm placeholder:text-[#9ca3af] hover:border-border focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20'
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -33,29 +35,36 @@ export function LoginPage() {
 
   return (
     <PublicFrame title="Entrar">
-      <form className="grid gap-4" onSubmit={(event) => void handleSubmit(event)}>
-        <Field label="CPF">
+      <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)}>
+        <div className="space-y-2">
+          <Label htmlFor="cpf">CPF</Label>
           <Input
+            id="cpf"
             name="username"
             autoComplete="username"
             inputMode="numeric"
             placeholder="000.000.000-00"
             value={cpf}
             onChange={(event) => setCpf(formatCpf(event.target.value))}
+            className={loginFieldClass}
             required
           />
-        </Field>
-        <Field label="Senha">
-          <PasswordField
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Senha</Label>
+          <Input
+            id="password"
             name="password"
+            type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            autoComplete="current-password"
+            className={loginFieldClass}
             required
           />
-        </Field>
-        <Button className="w-full" type="submit" disabled={submitting}>
-          {submitting ? 'Entrando...' : 'Entrar'}
+        </div>
+        <Button type="submit" className="h-10 w-full" disabled={submitting}>
+          Entrar
         </Button>
         <Link to="/forgot-password" className="block text-center text-sm text-muted-foreground">
           Esqueci a senha

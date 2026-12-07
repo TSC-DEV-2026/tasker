@@ -2,12 +2,15 @@ import { type FormEvent, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { resetPassword } from '../../api/auth'
-import { Field } from '../../components/Field'
-import { PasswordField } from '../../components/PasswordField'
 import { PublicFrame } from '../../components/PublicFrame'
 import { getErrorMessage } from '../../utils/format'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { toastError, toastSuccess } from '@/store/toast.store'
+
+const fieldClass =
+  'h-10 min-h-10 py-0 text-sm placeholder:text-[#9ca3af] hover:border-border focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20'
 
 export function ResetPasswordPage() {
   const [params] = useSearchParams()
@@ -43,28 +46,36 @@ export function ResetPasswordPage() {
 
   return (
     <PublicFrame title="Definir senha">
-      <form className="grid gap-4" onSubmit={(event) => void handleSubmit(event)}>
-        <Field label="Senha nova">
-          <PasswordField
+      <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)}>
+        <div className="space-y-2">
+          <Label htmlFor="password">Senha nova</Label>
+          <Input
+            id="password"
+            type="password"
             autoComplete="new-password"
             minLength={8}
             maxLength={72}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
+            className={fieldClass}
             required
           />
-        </Field>
-        <Field label="Confirmar senha">
-          <PasswordField
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirm">Confirmar senha</Label>
+          <Input
+            id="confirm"
+            type="password"
             autoComplete="new-password"
             minLength={8}
             maxLength={72}
             value={confirm}
             onChange={(event) => setConfirm(event.target.value)}
+            className={fieldClass}
             required
           />
-        </Field>
-        <Button className="w-full" type="submit" disabled={submitting}>
+        </div>
+        <Button type="submit" className="h-10 w-full" disabled={submitting}>
           Salvar
         </Button>
         <Link to="/login" className="block text-center text-sm text-muted-foreground">
