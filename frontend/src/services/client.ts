@@ -31,7 +31,7 @@ function rewriteForLan(rawUrl: string, asWebSocket: boolean): string {
   return `${url.origin}${path === '/' ? '' : path}`
 }
 
-const configuredApi = import.meta.env.VITE_API_URL || `http://${currentHostname()}:8000`
+const configuredApi = import.meta.env.VITE_API_URL || `http://${currentHostname()}:8002`
 const API_URL = rewriteForLan(configuredApi, false)
 
 export const api = axios.create({

@@ -55,7 +55,7 @@ DB_POOL_SIZE=5
 DB_MAX_OVERFLOW=10
 DB_POOL_TIMEOUT=30
 DB_POOL_RECYCLE=1800
-FRONTEND_URL=http://localhost:5173
+FRONTEND_URL=http://localhost:5175
 ```
 
 O arquivo `.env` não deve ser versionado.
@@ -70,8 +70,8 @@ copy .env.example .env
 ```
 
 ```env
-VITE_API_URL=http://localhost:8000
-VITE_WS_URL=ws://localhost:8000
+VITE_API_URL=http://localhost:8002
+VITE_WS_URL=ws://localhost:8002
 ```
 
 ## PostgreSQL no Docker (desenvolvimento)
@@ -111,7 +111,7 @@ python -m venv .venv
 pip install -r requirements.txt
 alembic upgrade head
 python -m app.scripts.create_admin --name "Administrador" --cpf 00000000000 --email admin@exemplo.com --organization "Minha empresa"
-uvicorn main:app --reload --host 0.0.0.0
+uvicorn main:app --reload --host 0.0.0.0 --port 8002
 ```
 
 Há as migrations `001_initial` (organizações, usuários, projetos, chat e tarefas) e `002_message_reply_to` (resposta citada no chat). Os IDs das tabelas são inteiros autoincrementais, não UUID.
@@ -139,7 +139,7 @@ npm install
 npm run dev -- --host
 ```
 
-Acesse `http://localhost:5173` nesta máquina.
+Acesse `http://localhost:5175` nesta máquina.
 
 ## Acessar de outro computador
 
@@ -156,14 +156,14 @@ Exemplo: `192.168.18.32`.
 2. Ajuste `frontend/.env` para apontar a API e o WebSocket para esse IP:
 
 ```env
-VITE_API_URL=http://SEU_IP:8000
-VITE_WS_URL=ws://SEU_IP:8000
+VITE_API_URL=http://SEU_IP:8002
+VITE_WS_URL=ws://SEU_IP:8002
 ```
 
 3. Ajuste `backend/.env` para o CORS aceitar a origem do frontend:
 
 ```env
-FRONTEND_URL=http://localhost:5173,http://SEU_IP:5173
+FRONTEND_URL=http://localhost:5175,http://SEU_IP:5175
 ```
 
 Se precisar das duas origens (localhost e IP), separe por vírgula.
@@ -175,7 +175,7 @@ Se precisar das duas origens (localhost e IP), separe por vírgula.
 ```powershell
 cd C:\Dev\tasker\backend
 .\.venv\Scripts\activate
-uvicorn main:app --reload --host 0.0.0.0
+uvicorn main:app --reload --host 0.0.0.0 --port 8002
 ```
 
 ```powershell
@@ -186,10 +186,10 @@ npm run dev -- --host
 6. No outro PC, abra:
 
 ```text
-http://SEU_IP:5173
+http://SEU_IP:5175
 ```
 
-Os dois computadores precisam estar na mesma rede. Se não abrir, libere as portas **5173** e **8000** no Firewall do Windows.
+Os dois computadores precisam estar na mesma rede. Se não abrir, libere as portas **5175** e **8002** no Firewall do Windows.
 
 ## Health check
 

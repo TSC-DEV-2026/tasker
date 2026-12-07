@@ -7,8 +7,8 @@ O site público é um único domínio:
 | Função | URL | Container |
 |--------|-----|-----------|
 | Interface | `https://tasker.zioncor.com.br` | `tasker-web:80` (nginx + build Vite) |
-| API REST | `https://tasker.zioncor.com.br/api/...` | `tasker-api:8000` (Caddy remove o prefixo `/api`) |
-| WebSocket | `wss://tasker.zioncor.com.br/ws/...` | `tasker-api:8000` |
+| API REST | `https://tasker.zioncor.com.br/api/...` | `tasker-api:8002` (Caddy remove o prefixo `/api`) |
+| WebSocket | `wss://tasker.zioncor.com.br/ws/...` | `tasker-api:8002` |
 | Postgres | **não** público | `tasker-db` |
 
 - Código no servidor: `/opt/tasker`
@@ -114,7 +114,7 @@ O projeto se chamava WorkHub (`/opt/workhub`, containers `workhub-*`, banco/usu�
 Confira:
 
 ```bash
-docker exec tasker-api python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/health').read())"
+docker exec tasker-api python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8002/health').read())"
 curl -s https://tasker.zioncor.com.br/api/health
 ```
 
@@ -144,7 +144,7 @@ Isso cria a **organização** e o administrador dela. Os usuários que esse admi
 Health interno:
 
 ```bash
-docker exec tasker-api python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/health').read())"
+docker exec tasker-api python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8002/health').read())"
 ```
 
 ---
@@ -164,11 +164,11 @@ tasker.zioncor.com.br {
         encode gzip
 
         handle /ws/* {
-                reverse_proxy tasker-api:8000
+                reverse_proxy tasker-api:8002
         }
 
         handle_path /api/* {
-                reverse_proxy tasker-api:8000
+                reverse_proxy tasker-api:8002
         }
 
         handle {

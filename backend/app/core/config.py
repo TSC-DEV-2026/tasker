@@ -22,9 +22,9 @@ class Settings(BaseSettings):
     db_max_overflow: int = 10
     db_pool_timeout: int = 30
     db_pool_recycle: int = 1800
-    frontend_url: str = "http://localhost:5173"
-    public_app_url: str = "http://localhost:5173"
-    authenticator_base_url: str = "http://localhost:8001"
+    frontend_url: str = "http://localhost:5175"
+    public_app_url: str = "http://localhost:5175"
+    authenticator_base_url: str = "http://localhost:8000"
     authenticator_api_key: str = ""
 
     @property
