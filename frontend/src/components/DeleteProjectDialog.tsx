@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { deleteProject } from '../api/projects'
 import type { Project } from '../types'
 import { getErrorMessage } from '../utils/format'
-import { ErrorAlert } from './ErrorAlert'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -13,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { toastError, toastSuccess } from '@/store/toast.store'
 
 interface DeleteProjectDialogProps {
   project: Project | null
@@ -27,7 +27,6 @@ export function DeleteProjectDialog({
   onOpenChange,
   onDeleted,
 }: DeleteProjectDialogProps) {
-  const [error, setError] = useState('')
   const [deleting, setDeleting] = useState(false)
 
   async function handleDelete() {
@@ -35,13 +34,13 @@ export function DeleteProjectDialog({
       return
     }
     setDeleting(true)
-    setError('')
     try {
       await deleteProject(project.id)
+      toastSuccess('Projeto excluído.')
       onDeleted()
       onOpenChange(false)
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível excluir o projeto.'))
+      toastError(getErrorMessage(err, 'Não foi possível excluir o projeto.'))
     } finally {
       setDeleting(false)
     }
@@ -52,7 +51,6 @@ export function DeleteProjectDialog({
       open={open}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) {
-          setError('')
         }
         onOpenChange(nextOpen)
       }}
@@ -66,7 +64,6 @@ export function DeleteProjectDialog({
               : 'Este projeto será excluído.'}
           </DialogDescription>
         </DialogHeader>
-        {error && <ErrorAlert>{error}</ErrorAlert>}
         <DialogFooter className="mx-0 mb-0 flex-row justify-start gap-2.5 rounded-none border-0 bg-transparent p-0">
           <Button type="button" variant="destructive" onClick={() => void handleDelete()} disabled={deleting}>
             {deleting ? 'Excluindo...' : 'Excluir projeto'}

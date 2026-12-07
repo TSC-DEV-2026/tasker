@@ -2,7 +2,6 @@ import { Pencil } from 'lucide-react'
 import { type FormEvent, useEffect, useState } from 'react'
 
 import { createUser, listUsers, updateUser } from '../../api/users'
-import { ErrorAlert } from '../../components/ErrorAlert'
 import { Field } from '../../components/Field'
 import { useAuth } from '../../contexts/AuthContext'
 import type { User, UserRole } from '../../types'
@@ -27,11 +26,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { toastError, toastSuccess } from '@/store/toast.store'
 
 export function UsersPage() {
   const { user: currentUser, applyUser } = useAuth()
   const [users, setUsers] = useState<User[]>([])
-  const [error, setError] = useState('')
   const [name, setName] = useState('')
   const [cpf, setCpf] = useState('')
   const [email, setEmail] = useState('')
@@ -46,7 +45,7 @@ export function UsersPage() {
     try {
       setUsers(await listUsers())
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível carregar os usuários.'))
+      toastError(getErrorMessage(err, 'Não foi possível carregar os usuários.'))
     }
   }
 
@@ -59,22 +58,21 @@ export function UsersPage() {
     setEditName(user.name)
     setEditRole(user.role)
     setEditActive(user.is_active)
-    setError('')
   }
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault()
     setSaving(true)
-    setError('')
     try {
       await createUser({ name, cpf: onlyDigits(cpf), email: email.trim() || undefined, role })
+      toastSuccess('Usuário cadastrado.')
       setName('')
       setCpf('')
       setEmail('')
       setRole('COLLABORATOR')
       await loadUsers()
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível cadastrar o usuário.'))
+      toastError(getErrorMessage(err, 'Não foi possível cadastrar o usuário.'))
     } finally {
       setSaving(false)
     }
@@ -86,20 +84,20 @@ export function UsersPage() {
       return
     }
     setSaving(true)
-    setError('')
     try {
       const updated = await updateUser(editing.id, {
         name: editName,
         role: editRole,
         is_active: editActive,
       })
+      toastSuccess('Usuário atualizado.')
       setEditing(null)
       if (editing.id === currentUser?.id) {
         applyUser(updated)
       }
       await loadUsers()
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível atualizar o usuário.'))
+      toastError(getErrorMessage(err, 'Não foi possível atualizar o usuário.'))
     } finally {
       setSaving(false)
     }
@@ -114,8 +112,6 @@ export function UsersPage() {
           </p>
         </div>
       </div>
-
-      {error && <ErrorAlert>{error}</ErrorAlert>}
 
       <Card className="mb-4">
         <CardContent>

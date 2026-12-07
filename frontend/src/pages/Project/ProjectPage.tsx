@@ -7,7 +7,6 @@ import { listUsers } from '../../api/users'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { DeleteProjectDialog } from '../../components/DeleteProjectDialog'
 import { EditProjectDialog } from '../../components/EditProjectDialog'
-import { ErrorAlert } from '../../components/ErrorAlert'
 import { UserAvatar } from '../../components/UserAvatar'
 import { useAuth } from '../../contexts/AuthContext'
 import { ProjectRealtimeProvider } from '../../contexts/ProjectRealtimeContext'
@@ -27,6 +26,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { toastError } from '@/store/toast.store'
 
 type Tab = 'chat' | 'tasks' | 'members'
 
@@ -38,7 +38,6 @@ export function ProjectPage() {
   const [members, setMembers] = useState<ProjectMember[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [tab, setTab] = useState<Tab>('chat')
-  const [error, setError] = useState('')
   const [selectedUserId, setSelectedUserId] = useState('')
 
   async function load() {
@@ -56,7 +55,7 @@ export function ProjectPage() {
         setUsers(await listUsers())
       }
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível abrir o projeto.'))
+      toastError(getErrorMessage(err, 'Não foi possível abrir o projeto.'))
     }
   }
 
@@ -69,13 +68,12 @@ export function ProjectPage() {
     if (!projectId || !selectedUserId) {
       return
     }
-    setError('')
     try {
       await addMember(projectId, Number(selectedUserId))
       setSelectedUserId('')
       await load()
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível adicionar o membro.'))
+      toastError(getErrorMessage(err, 'Não foi possível adicionar o membro.'))
     }
   }
 
@@ -83,12 +81,11 @@ export function ProjectPage() {
     if (!projectId) {
       return
     }
-    setError('')
     try {
       await removeMember(projectId, userId)
       await load()
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível remover o membro.'))
+      toastError(getErrorMessage(err, 'Não foi possível remover o membro.'))
     }
   }
 
@@ -110,7 +107,6 @@ export function ProjectPage() {
         availableUsers={availableUsers}
         selectedUserId={selectedUserId}
         setSelectedUserId={setSelectedUserId}
-        error={error}
         projectId={projectId}
         isAdmin={isAdmin}
         onAddMember={handleAddMember}
@@ -129,7 +125,6 @@ function ProjectWorkspace({
   availableUsers,
   selectedUserId,
   setSelectedUserId,
-  error,
   projectId,
   isAdmin,
   onAddMember,
@@ -143,7 +138,6 @@ function ProjectWorkspace({
   availableUsers: User[]
   selectedUserId: string
   setSelectedUserId: (value: string) => void
-  error: string
   projectId: string
   isAdmin: boolean
   onAddMember: (event: FormEvent) => void
@@ -249,7 +243,6 @@ function ProjectWorkspace({
         {project?.description && (
           <p className="mb-3 text-muted-foreground">{project.description}</p>
         )}
-        {error && <ErrorAlert>{error}</ErrorAlert>}
       </div>
         <TabsContent
           value="chat"

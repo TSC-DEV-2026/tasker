@@ -1,7 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { ErrorAlert } from '../../components/ErrorAlert'
 import { Field } from '../../components/Field'
 import { PasswordField } from '../../components/PasswordField'
 import { PublicFrame } from '../../components/PublicFrame'
@@ -10,24 +9,23 @@ import { formatCpf, onlyDigits } from '../../utils/digits'
 import { getErrorMessage, homePath } from '../../utils/format'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { toastError } from '@/store/toast.store'
 
 export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const [cpf, setCpf] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setError('')
     setSubmitting(true)
     try {
       const current = await login(onlyDigits(cpf), password)
       navigate(homePath(current.role), { replace: true })
     } catch (err) {
-      setError(getErrorMessage(err, 'CPF ou senha inválidos.'))
+      toastError(getErrorMessage(err, 'CPF ou senha inválidos.'))
     } finally {
       setSubmitting(false)
     }
@@ -36,7 +34,6 @@ export function LoginPage() {
   return (
     <PublicFrame title="Entrar">
       <form className="grid gap-4" onSubmit={(event) => void handleSubmit(event)}>
-        {error && <ErrorAlert>{error}</ErrorAlert>}
         <Field label="CPF">
           <Input
             name="username"

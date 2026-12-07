@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, FolderKanban, KeyRound, LayoutDashboard, LogOut, Users } from 'lucide-react'
+import { Bell, FolderKanban, KeyRound, LogOut, Users } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 
@@ -44,9 +44,6 @@ export function AppLayout() {
   const pageTitle = pageTitleFor(location.pathname)
 
   const items: NavItem[] = [
-    ...(user?.role === 'ADMIN'
-      ? [{ to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard }]
-      : []),
     { to: '/projects', label: 'Projetos', icon: FolderKanban, badge: unreadProjectCount },
     ...(user?.role === 'ADMIN' ? [{ to: '/users', label: 'Usuários', icon: Users }] : []),
   ]
@@ -130,7 +127,7 @@ export function AppLayout() {
             </div>
             <button
               type="button"
-              className="inline-flex items-center gap-1"
+              className="inline-flex cursor-pointer items-center gap-1 text-muted-foreground hover:text-foreground"
               onClick={() => setChangingPassword(true)}
             >
               <KeyRound className="h-4 w-4" />
