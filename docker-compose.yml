@@ -1,30 +1,30 @@
 # Stack na mesma rede do Caddy Zioncor.
 # Uso no servidor:
-#   cd /opt/workhub
+#   cd /opt/tasker
 #   docker compose --env-file backend/.env up -d --build
 #
 # Caddy (um único domínio):
-#   workhub.zioncor.com.br        → workhub-web:80
-#   workhub.zioncor.com.br/api/*  → workhub-api:8000  (prefixo /api removido)
-#   workhub.zioncor.com.br/ws/*   → workhub-api:8000
+#   tasker.zioncor.com.br        → tasker-web:80
+#   tasker.zioncor.com.br/api/*  → tasker-api:8000  (prefixo /api removido)
+#   tasker.zioncor.com.br/ws/*   → tasker-api:8000
 
-name: workhub
+name: tasker
 
 services:
-  workhub-db:
+  tasker-db:
     image: postgres:16-alpine
-    container_name: workhub-db
+    container_name: tasker-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: workhub
-      POSTGRES_PASSWORD: workhub
-      POSTGRES_DB: workhub
+      POSTGRES_USER: tasker
+      POSTGRES_PASSWORD: tasker
+      POSTGRES_DB: tasker
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "127.0.0.1:5435:5432"
+      - "127.0.0.1:5434:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U workhub -d workhub"]
+      test: ["CMD-SHELL", "pg_isready -U tasker -d tasker"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -32,23 +32,23 @@ services:
     networks:
       - zioncor
 
-  workhub-api:
+  tasker-api:
     build:
       context: ./backend
-    container_name: workhub-api
+    container_name: tasker-api
     restart: unless-stopped
     env_file:
       - ./backend/.env
     environment:
-      DATABASE_URL: postgresql+psycopg://workhub:workhub@workhub-db:5432/workhub
+      DATABASE_URL: postgresql+psycopg://tasker:tasker@tasker-db:5432/tasker
       UPLOAD_DIRECTORY: /app/uploads
-      FRONTEND_URL: https://workhub.zioncor.com.br
+      FRONTEND_URL: https://tasker.zioncor.com.br
     expose:
       - "8000"
     volumes:
       - uploads:/app/uploads
     depends_on:
-      workhub-db:
+      tasker-db:
         condition: service_healthy
     healthcheck:
       test:
@@ -65,18 +65,18 @@ services:
     networks:
       - zioncor
 
-  workhub-web:
+  tasker-web:
     build:
       context: ./frontend
       args:
-        VITE_API_URL: https://workhub.zioncor.com.br/api
-        VITE_WS_URL: wss://workhub.zioncor.com.br
-    container_name: workhub-web
+        VITE_API_URL: https://tasker.zioncor.com.br/api
+        VITE_WS_URL: wss://tasker.zioncor.com.br
+    container_name: tasker-web
     restart: unless-stopped
     expose:
       - "80"
     depends_on:
-      - workhub-api
+      - tasker-api
     networks:
       - zioncor
 
