@@ -7,9 +7,9 @@ export async function listUsers(): Promise<User[]> {
 }
 
 export async function createUser(payload: {
-  username: string
+  cpf: string
   name: string
-  password: string
+  email?: string
   role: UserRole
 }): Promise<User> {
   const { data } = await api.post<User>('/users', payload)
@@ -19,9 +19,7 @@ export async function createUser(payload: {
 export async function updateUser(
   userId: number | string,
   payload: {
-    username?: string
     name?: string
-    password?: string
     role?: UserRole
     is_active?: boolean
   },

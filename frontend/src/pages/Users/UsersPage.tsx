@@ -4,9 +4,9 @@ import { type FormEvent, useEffect, useState } from 'react'
 import { createUser, listUsers, updateUser } from '../../api/users'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { Field } from '../../components/Field'
-import { PasswordField } from '../../components/PasswordField'
 import { useAuth } from '../../contexts/AuthContext'
 import type { User, UserRole } from '../../types'
+import { formatCpf, onlyDigits } from '../../utils/digits'
 import { getErrorMessage, roleLabel } from '../../utils/format'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -29,18 +29,16 @@ import {
 } from '@/components/ui/table'
 
 export function UsersPage() {
-  const { user: currentUser, logout, applyUser } = useAuth()
+  const { user: currentUser, applyUser } = useAuth()
   const [users, setUsers] = useState<User[]>([])
   const [error, setError] = useState('')
   const [name, setName] = useState('')
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
+  const [cpf, setCpf] = useState('')
+  const [email, setEmail] = useState('')
   const [role, setRole] = useState<UserRole>('COLLABORATOR')
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState<User | null>(null)
   const [editName, setEditName] = useState('')
-  const [editUsername, setEditUsername] = useState('')
-  const [editPassword, setEditPassword] = useState('')
   const [editRole, setEditRole] = useState<UserRole>('COLLABORATOR')
   const [editActive, setEditActive] = useState(true)
 
@@ -59,8 +57,6 @@ export function UsersPage() {
   function startEdit(user: User) {
     setEditing(user)
     setEditName(user.name)
-    setEditUsername(user.username)
-    setEditPassword('')
     setEditRole(user.role)
     setEditActive(user.is_active)
     setError('')
@@ -71,10 +67,10 @@ export function UsersPage() {
     setSaving(true)
     setError('')
     try {
-      await createUser({ name, username, password, role })
+      await createUser({ name, cpf: onlyDigits(cpf), email: email.trim() || undefined, role })
       setName('')
-      setUsername('')
-      setPassword('')
+      setCpf('')
+      setEmail('')
       setRole('COLLABORATOR')
       await loadUsers()
     } catch (err) {
@@ -94,22 +90,11 @@ export function UsersPage() {
     try {
       const updated = await updateUser(editing.id, {
         name: editName,
-        username: editUsername,
         role: editRole,
         is_active: editActive,
-        password: editPassword || undefined,
       })
-      const editingSelf = editing.id === currentUser?.id
-      const changedOwnLogin =
-        editingSelf &&
-        (Boolean(editPassword) || editUsername.trim() !== (currentUser?.username ?? ''))
       setEditing(null)
-      setEditPassword('')
-      if (changedOwnLogin) {
-        await logout()
-        return
-      }
-      if (editingSelf) {
+      if (editing.id === currentUser?.id) {
         applyUser(updated)
       }
       await loadUsers()
@@ -125,7 +110,7 @@ export function UsersPage() {
       <div className="mb-[1.2rem] flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-muted-foreground">
-            Cadastre pessoas da empresa e altere nome, usuário de login, senha, perfil e situação.
+            Cadastre pessoas da empresa pelo CPF. O login e a senha são os do Auther: se a pessoa ainda não tem conta lá, informe o e-mail para ela receber o convite.
           </p>
         </div>
       </div>
@@ -140,18 +125,19 @@ export function UsersPage() {
               <Field label="Nome">
                 <Input value={name} onChange={(event) => setName(event.target.value)} required />
               </Field>
-              <Field label="Usuário de login">
-                <Input value={username} onChange={(event) => setUsername(event.target.value)} required />
+              <Field label="CPF">
+                <Input
+                  inputMode="numeric"
+                  placeholder="000.000.000-00"
+                  value={cpf}
+                  onChange={(event) => setCpf(formatCpf(event.target.value))}
+                  required
+                />
               </Field>
             </div>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-[0.85rem]">
-              <Field label="Senha">
-                <PasswordField
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  minLength={8}
-                  required
-                />
+              <Field label="E-mail (só se for novo no Auther)">
+                <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
               </Field>
               <Field label="Perfil">
                 <Select value={role} onValueChange={(value) => setRole(value as UserRole)}>
@@ -181,24 +167,11 @@ export function UsersPage() {
                 <Field label="Nome">
                   <Input value={editName} onChange={(event) => setEditName(event.target.value)} required />
                 </Field>
-                <Field label="Usuário de login">
-                  <Input
-                    value={editUsername}
-                    onChange={(event) => setEditUsername(event.target.value)}
-                    minLength={3}
-                    required
-                  />
+                <Field label="CPF">
+                  <Input value={formatCpf(editing.cpf ?? '')} disabled />
                 </Field>
               </div>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-[0.85rem]">
-                <Field label="Nova senha (opcional)">
-                  <PasswordField
-                    value={editPassword}
-                    onChange={(event) => setEditPassword(event.target.value)}
-                    minLength={8}
-                    autoComplete="new-password"
-                  />
-                </Field>
                 <Field label="Perfil">
                   <Select value={editRole} onValueChange={(value) => setEditRole(value as UserRole)}>
                     <SelectTrigger>
@@ -244,7 +217,7 @@ export function UsersPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Nome</TableHead>
-                <TableHead>Usuário de login</TableHead>
+                <TableHead>CPF</TableHead>
                 <TableHead>Perfil</TableHead>
                 <TableHead>Situação</TableHead>
                 <TableHead></TableHead>
@@ -254,13 +227,13 @@ export function UsersPage() {
               {users.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell>{item.name}</TableCell>
-                  <TableCell>{item.username}</TableCell>
+                  <TableCell>{formatCpf(item.cpf ?? '')}</TableCell>
                   <TableCell>{roleLabel(item.role)}</TableCell>
                   <TableCell>
                     <Badge
                       className={
                         item.is_active
-                          ? 'rounded-full border-[#86efac] bg-[#f0fdf4] px-[0.62rem] py-[0.18rem] text-ok'
+                          ? 'rounded-full border-ok/40 bg-ok/10 px-[0.62rem] py-[0.18rem] text-ok'
                           : 'rounded-full border-border bg-muted px-[0.62rem] py-[0.18rem] text-muted-foreground'
                       }
                     >

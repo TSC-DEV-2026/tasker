@@ -17,6 +17,7 @@ export function useAuth() {
   const loading = useAuthStore((state) => state.loading)
   const login = useAuthStore((state) => state.login)
   const logout = useAuthStore((state) => state.logout)
+  const logoutAll = useAuthStore((state) => state.logoutAll)
   const applyUser = useAuthStore((state) => state.applyUser)
-  return { user, loading, login, logout, applyUser }
+  return { user, loading, login, logout, logoutAll, applyUser }
 }

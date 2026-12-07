@@ -182,10 +182,7 @@ export function OverviewPage() {
                   <TableBody>
                     {overview.contributors.map((person) => (
                       <TableRow key={person.user_id}>
-                        <TableCell>
-                          {person.name}
-                          <div className="text-muted-foreground">{person.username}</div>
-                        </TableCell>
+                        <TableCell>{person.name}</TableCell>
                         <TableCell>{person.todo}</TableCell>
                         <TableCell>{person.in_progress}</TableCell>
                         <TableCell>{person.done}</TableCell>
@@ -274,7 +271,7 @@ function StorageUsage({ overview }: { overview: Overview }) {
         ) : (
           <p
             className={cn(
-              level === 'critical' ? 'text-destructive' : 'text-[#a16207]',
+              level === 'critical' ? 'text-destructive' : 'text-warn',
             )}
           >
             Você usou {pctLabel} de {quotaLabel} reservados.

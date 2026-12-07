@@ -43,6 +43,7 @@ services:
       DATABASE_URL: postgresql+psycopg://tasker:tasker@tasker-db:5432/tasker
       UPLOAD_DIRECTORY: /app/uploads
       FRONTEND_URL: https://tasker.zioncor.com.br
+      PUBLIC_APP_URL: https://tasker.zioncor.com.br
     expose:
       - "8000"
     volumes:

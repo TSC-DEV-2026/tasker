@@ -167,7 +167,7 @@ function ProjectWorkspace({
   }, [projectId, currentTab, setActiveView, unreadCount])
 
   const tabTriggerClass =
-    'group rounded-full px-4 py-2 font-semibold text-muted-foreground data-active:border data-active:border-[rgb(8_77_110/0.18)] data-active:bg-white data-active:text-foreground data-active:shadow-sm'
+    'group rounded-full px-4 py-2 font-semibold text-muted-foreground data-active:border data-active:border-primary/20 data-active:bg-white data-active:text-foreground data-active:shadow-sm'
 
   return (
     <>
@@ -322,7 +322,7 @@ function ProjectWorkspace({
                     <SelectContent position="popper">
                       {availableUsers.map((item) => (
                         <SelectItem key={item.id} value={String(item.id)}>
-                          {item.name} ({item.username})
+                          {item.name}
                         </SelectItem>
                       ))}
                     </SelectContent>

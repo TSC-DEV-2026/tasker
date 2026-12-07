@@ -137,7 +137,7 @@ docker compose exec tasker-api alembic upgrade head
 docker compose exec -it tasker-api python -m app.scripts.create_admin
 ```
 
-Informe nome, usuário, senha e (opcional) o nome da organização. Se omitir a organização, o sistema usa `Organização de <nome>`.
+Informe nome, CPF e (opcional) o nome da organização. Se o CPF ainda não existir no Auther, passe `--email` para ele mandar o convite de senha. Se omitir a organização, o sistema usa `Organização de <nome>`.
 
 Isso cria a **organização** e o administrador dela. Os usuários que esse admin cadastrar na interface entram na mesma organização.
 

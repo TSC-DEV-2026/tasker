@@ -1,14 +1,20 @@
 import { create } from 'zustand'
 
-import { fetchMe, login as loginRequest, logout as logoutRequest } from '../services/auth'
+import {
+  fetchMe,
+  login as loginRequest,
+  logout as logoutRequest,
+  logoutAll as logoutAllRequest,
+} from '../services/auth'
 import type { User } from '../types'
 import { clearSession, getAccessToken, getRefreshToken, getStoredUser, setSession } from '../utils/storage'
 
 interface AuthState {
   user: User | null
   loading: boolean
-  login: (username: string, password: string) => Promise<User>
+  login: (cpf: string, password: string) => Promise<User>
   logout: () => Promise<void>
+  logoutAll: () => Promise<void>
   applyUser: (user: User) => void
   hydrate: () => void
 }
@@ -16,8 +22,8 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   loading: true,
-  login: async (username: string, password: string) => {
-    const data = await loginRequest(username, password)
+  login: async (cpf: string, password: string) => {
+    const data = await loginRequest(cpf, password)
     setSession(data.access_token, data.refresh_token, JSON.stringify(data.user))
     set({ user: data.user })
     return data.user
@@ -26,6 +32,15 @@ export const useAuthStore = create<AuthState>((set) => ({
     const refresh = getRefreshToken()
     try {
       await logoutRequest(refresh)
+    } catch {
+      // session is cleared locally regardless of API result
+    }
+    clearSession()
+    set({ user: null })
+  },
+  logoutAll: async () => {
+    try {
+      await logoutAllRequest()
     } catch {
       // session is cleared locally regardless of API result
     }

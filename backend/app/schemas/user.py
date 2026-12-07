@@ -5,16 +5,14 @@ from app.models.user import UserRole
 
 
 class UserCreate(BaseModel):
-    username: str = Field(min_length=3, max_length=80)
+    cpf: str = Field(min_length=11, max_length=14)
     name: str = Field(min_length=1, max_length=150)
-    password: str = Field(min_length=8, max_length=128)
+    email: str | None = Field(default=None, max_length=254)
     role: UserRole = UserRole.COLLABORATOR
 
 
 class UserUpdate(BaseModel):
-    username: str | None = Field(default=None, min_length=3, max_length=80)
     name: str | None = Field(default=None, min_length=1, max_length=150)
-    password: str | None = Field(default=None, min_length=8, max_length=128)
     role: UserRole | None = None
     is_active: bool | None = None
 
@@ -24,7 +22,6 @@ class UserPublic(BaseModel):
 
     id: int
     organization_id: int
-    username: str
     name: str
     role: UserRole
     is_active: bool
@@ -32,20 +29,33 @@ class UserPublic(BaseModel):
     updated_at: datetime
 
 
+class UserDetail(UserPublic):
+    cpf: str
+
+
 class LoginRequest(BaseModel):
-    username: str
-    password: str
+    cpf: str = Field(min_length=1, max_length=14)
+    password: str = Field(min_length=1, max_length=128)
 
 
 class TokenResponse(BaseModel):
     access_token: str
     refresh_token: str
     token_type: str = "bearer"
-    user: UserPublic
+    user: UserDetail
 
 
 class ChangePasswordRequest(BaseModel):
     current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=1, max_length=512)
     new_password: str = Field(min_length=8, max_length=128)
 
 

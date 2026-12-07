@@ -232,7 +232,6 @@ class ProjectService:
                     OverviewContributor(
                         user_id=user.id,
                         name=user.name,
-                        username=user.username,
                         **self._task_slice(counts),
                     )
                 )
@@ -291,7 +290,6 @@ class ProjectService:
 
         return ProjectMemberPublic(
             user_id=user.id,
-            username=user.username,
             name=user.name,
             joined_at=membership.joined_at,
         )
@@ -316,7 +314,6 @@ class ProjectService:
         return [
             ProjectMemberPublic(
                 user_id=user.id,
-                username=user.username,
                 name=user.name,
                 joined_at=membership.joined_at,
             )

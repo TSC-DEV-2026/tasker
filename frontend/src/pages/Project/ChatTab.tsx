@@ -470,7 +470,7 @@ export function ChatTab({ projectId }: ChatTabProps) {
       {error && <ErrorAlert>{error}</ErrorAlert>}
       <div
         className={cn(
-          'grid min-h-0 flex-1 grid-rows-[1fr_auto] overflow-hidden rounded-[14px] border border-border bg-card',
+          'grid min-h-0 flex-1 grid-rows-[1fr_auto] overflow-hidden rounded-lg border border-border bg-card',
           fileOver && 'border-primary/45 bg-primary/5',
         )}
         onDragOver={handleFileDragOver}
@@ -481,7 +481,7 @@ export function ChatTab({ projectId }: ChatTabProps) {
         }}
         onDrop={handleFileDrop}
       >
-        <div className="flex flex-col gap-[0.85rem] overflow-y-auto bg-[#eef1f4] p-[1.1rem]" ref={historyRef}>
+        <div className="flex flex-col gap-[0.85rem] overflow-y-auto bg-muted p-[1.1rem]" ref={historyRef}>
           {hasMore && (
             <div className="flex justify-center">
               <Button
@@ -518,7 +518,7 @@ export function ChatTab({ projectId }: ChatTabProps) {
         >
           <div className="min-w-0 flex-1 overflow-hidden">
             {replyTo && (
-              <div className="mb-2 flex min-w-0 items-start gap-2 overflow-hidden rounded-[10px] border border-border bg-[#f4f4f5] px-3 py-2">
+              <div className="mb-2 flex min-w-0 items-start gap-2 overflow-hidden rounded-md border border-border bg-muted px-3 py-2">
                 <span className="mt-0.5 w-[3px] shrink-0 self-stretch rounded-full bg-primary" />
                 <div className="min-w-0 flex-1 overflow-hidden">
                   <strong className="block truncate text-[0.8rem]">{replyTo.author_name}</strong>
@@ -646,7 +646,7 @@ function PendingFileDrafts({
       {files.map((file, index) => (
         <div
           key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
-          className="relative h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-[10px] border border-border bg-muted"
+          className="relative h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-md border border-border bg-muted"
         >
           {previews[index] ? (
             <img src={previews[index]} alt={file.name} className="size-full object-cover" />
@@ -718,15 +718,15 @@ function ChatBubble({
       className={cn(
         'flex w-fit min-w-0 max-w-[min(32rem,62%)] items-end gap-[0.6rem] max-[800px]:max-w-[85%]',
         mine && 'flex-row-reverse self-end',
-        highlighted && 'rounded-[16px] ring-2 ring-primary/40',
+        highlighted && 'rounded-lg ring-2 ring-primary/40',
       )}
     >
       <UserAvatar label={message.author_name.slice(0, 1).toUpperCase()} size="sm" />
       <div
         className={cn(
-          'min-w-0 max-w-full overflow-hidden rounded-[14px] border border-border bg-white px-[0.85rem] py-[0.7rem] shadow-[0_1px_2px_rgb(15_23_42/0.04)]',
+          'min-w-0 max-w-full overflow-hidden rounded-lg border border-border bg-white px-[0.85rem] py-[0.7rem] shadow-sm',
           mine
-            ? 'rounded-br-[6px] border-[rgb(8_77_110/0.18)] bg-[rgb(8_77_110/0.08)]'
+            ? 'rounded-br-[6px] border-primary/20 bg-primary/10'
             : 'rounded-bl-[6px]',
           deleted && 'opacity-70',
         )}
@@ -779,7 +779,7 @@ function ChatBubble({
         {!deleted && message.reply_to && (
           <button
             type="button"
-            className="mb-2 w-full min-w-0 overflow-hidden rounded-[8px] bg-[#f3f4f6] px-2.5 py-1.5 text-left"
+            className="mb-2 w-full min-w-0 overflow-hidden rounded-md bg-muted px-2.5 py-1.5 text-left"
             onClick={() => onJump(message.reply_to!.id)}
           >
             <span className="flex min-w-0 gap-2">

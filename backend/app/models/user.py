@@ -19,9 +19,11 @@ class User(Base):
     organization_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("organizations.id"), index=True, nullable=False
     )
-    username: Mapped[str] = mapped_column(String(80), unique=True, index=True, nullable=False)
+    cpf: Mapped[str] = mapped_column(String(11), unique=True, index=True, nullable=False)
+    person_id: Mapped[int | None] = mapped_column(Integer, unique=True, nullable=True)
+    auth_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     name: Mapped[str] = mapped_column(String(150), nullable=False)
-    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[UserRole] = mapped_column(
         Enum(UserRole, name="user_role", native_enum=False, length=20),
         nullable=False,

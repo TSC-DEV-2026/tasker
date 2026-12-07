@@ -9,7 +9,7 @@ export type ApiResponse<T> = {
 export interface User {
   id: number
   organization_id: number
-  username: string
+  cpf?: string
   name: string
   role: UserRole
   is_active: boolean
@@ -39,7 +39,6 @@ export interface Project {
 
 export interface ProjectMember {
   user_id: number
-  username: string
   name: string
   joined_at: string
 }
@@ -114,7 +113,6 @@ export interface OverviewProject {
 export interface OverviewContributor {
   user_id: number
   name: string
-  username: string
   todo: number
   in_progress: number
   done: number

@@ -11,8 +11,12 @@ class UserRepository:
     def get_by_id(self, user_id: int) -> User | None:
         return self.db.get(User, user_id)
 
-    def get_by_username(self, username: str) -> User | None:
-        stmt = select(User).where(User.username == username)
+    def get_by_cpf(self, cpf: str) -> User | None:
+        stmt = select(User).where(User.cpf == cpf)
+        return self.db.execute(stmt).scalar_one_or_none()
+
+    def get_by_person_id(self, person_id: int) -> User | None:
+        stmt = select(User).where(User.person_id == person_id)
         return self.db.execute(stmt).scalar_one_or_none()
 
     def list_all(self) -> list[User]:

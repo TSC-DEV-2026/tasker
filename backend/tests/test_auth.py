@@ -1,4 +1,4 @@
-from tests.conftest import auth_header, create_collaborator, register_admin
+from tests.conftest import PASSWORD, auth_header, create_collaborator, login, new_cpf, register_admin
 
 
 def test_login_valid(client, unique):
@@ -6,15 +6,27 @@ def test_login_valid(client, unique):
     assert session["access_token"]
     assert session["refresh_token"]
     assert session["user"]["role"] == "ADMIN"
+    assert len(session["user"]["cpf"]) == 11
+
+
+def test_login_accepts_masked_cpf(client, unique):
+    session = register_admin(client, unique)
+    cpf = session["user"]["cpf"]
+    masked = f"{cpf[:3]}.{cpf[3:6]}.{cpf[6:9]}-{cpf[9:]}"
+    assert login(client, masked).status_code == 200
 
 
 def test_login_invalid(client):
-    response = client.post(
-        "/auth/login",
-        json={"username": "naoexiste", "password": "errada123"},
-    )
+    response = login(client, "00000000000", "errada123")
     assert response.status_code == 401
-    assert response.json()["message"] == "Usuário ou senha inválidos."
+    assert response.json()["message"] == "CPF ou senha inválidos."
+
+
+def test_login_person_without_tasker_user(client, fake_authenticator):
+    cpf = new_cpf()
+    fake_authenticator.add_person(cpf, "Sem acesso")
+    response = login(client, cpf)
+    assert response.status_code == 403
 
 
 def test_refresh_valid(client, unique):
@@ -31,17 +43,21 @@ def test_refresh_invalid(client):
     assert "login" in response.json()["message"].lower()
 
 
-def test_username_unique(client, unique):
+def test_cpf_unique(client, unique):
     session = register_admin(client, unique)
-    payload = {
-        "username": session["user"]["username"],
-        "name": "Outro",
-        "password": "senha1234",
-        "role": "COLLABORATOR",
-    }
+    payload = {"cpf": session["user"]["cpf"], "name": "Outro", "role": "COLLABORATOR"}
     response = client.post("/users", json=payload, headers=auth_header(session["access_token"]))
     assert response.status_code == 409
-    assert "já está em uso" in response.json()["message"]
+    assert "CPF" in response.json()["message"]
+
+
+def test_collaborator_list_hides_cpf(client, unique):
+    admin = register_admin(client, unique)
+    collab = create_collaborator(client, admin["access_token"], unique)
+    as_admin = client.get("/users", headers=auth_header(admin["access_token"])).json()
+    as_collab = client.get("/users", headers=auth_header(collab["access_token"])).json()
+    assert all("cpf" in item for item in as_admin)
+    assert all("cpf" not in item for item in as_collab)
 
 
 def test_admin_can_change_user_role(client, unique):
@@ -69,27 +85,33 @@ def test_collaborator_cannot_update_user(client, unique):
     assert response.status_code == 403
 
 
+def test_deactivated_user_loses_session(client, unique):
+    admin = register_admin(client, unique)
+    collab = create_collaborator(client, admin["access_token"], unique)
+    response = client.patch(
+        f"/users/{collab['user']['id']}",
+        json={"is_active": False},
+        headers=auth_header(admin["access_token"]),
+    )
+    assert response.status_code == 200, response.text
+    assert client.get("/auth/me", headers=auth_header(collab["access_token"])).status_code == 401
+    assert client.post("/auth/refresh", json={"refresh_token": collab["refresh_token"]}).status_code == 401
+    assert login(client, collab["user"]["cpf"]).status_code == 403
+
+
 def test_user_can_change_own_password(client, unique):
     admin = register_admin(client, unique)
     collab = create_collaborator(client, admin["access_token"], unique)
     response = client.post(
         "/auth/change-password",
-        json={"current_password": "senha1234", "new_password": "novaSenha9"},
+        json={"current_password": PASSWORD, "new_password": "novaSenha9"},
         headers=auth_header(collab["access_token"]),
     )
     assert response.status_code == 200, response.text
+    assert client.get("/auth/me", headers=auth_header(collab["access_token"])).status_code == 401
 
-    old_login = client.post(
-        "/auth/login",
-        json={"username": collab["user"]["username"], "password": "senha1234"},
-    )
-    assert old_login.status_code == 401
-
-    new_login = client.post(
-        "/auth/login",
-        json={"username": collab["user"]["username"], "password": "novaSenha9"},
-    )
-    assert new_login.status_code == 200
+    assert login(client, collab["user"]["cpf"]).status_code == 401
+    assert login(client, collab["user"]["cpf"], "novaSenha9").status_code == 200
 
 
 def test_change_password_rejects_wrong_current(client, unique):
@@ -103,65 +125,26 @@ def test_change_password_rejects_wrong_current(client, unique):
     assert "atual" in response.json()["message"].lower()
 
 
-def test_admin_can_change_another_user_password(client, unique):
+def test_logout_revokes_only_this_session(client, unique):
     admin = register_admin(client, unique)
-    collab = create_collaborator(client, admin["access_token"], unique)
-    response = client.patch(
-        f"/users/{collab['user']['id']}",
-        json={"password": "senhaAdmin1"},
-        headers=auth_header(admin["access_token"]),
-    )
+    other = login(client, admin["user"]["cpf"]).json()
+    response = client.post("/auth/logout", json={"refresh_token": admin["refresh_token"]})
+    assert response.status_code == 200
+    assert client.post("/auth/refresh", json={"refresh_token": admin["refresh_token"]}).status_code == 401
+    assert client.post("/auth/refresh", json={"refresh_token": other["refresh_token"]}).status_code == 200
+
+
+def test_logout_all_revokes_every_session(client, unique):
+    admin = register_admin(client, unique)
+    other = login(client, admin["user"]["cpf"]).json()
+    response = client.post("/auth/logout-all", headers=auth_header(admin["access_token"]))
     assert response.status_code == 200, response.text
-
-    old_login = client.post(
-        "/auth/login",
-        json={"username": collab["user"]["username"], "password": "senha1234"},
-    )
-    assert old_login.status_code == 401
-
-    new_login = client.post(
-        "/auth/login",
-        json={"username": collab["user"]["username"], "password": "senhaAdmin1"},
-    )
-    assert new_login.status_code == 200
+    assert client.get("/auth/me", headers=auth_header(other["access_token"])).status_code == 401
+    assert client.post("/auth/refresh", json={"refresh_token": admin["refresh_token"]}).status_code == 401
+    assert client.post("/auth/refresh", json={"refresh_token": other["refresh_token"]}).status_code == 401
 
 
-def test_admin_can_change_own_and_other_username(client, unique):
+def test_refresh_fails_when_password_changed_elsewhere(client, unique, fake_authenticator):
     admin = register_admin(client, unique)
-    collab = create_collaborator(client, admin["access_token"], unique)
-    new_collab_username = f"wh_renamed_{unique}"
-    new_admin_username = f"wh_admin_new_{unique}"
-
-    other = client.patch(
-        f"/users/{collab['user']['id']}",
-        json={"username": new_collab_username},
-        headers=auth_header(admin["access_token"]),
-    )
-    assert other.status_code == 200, other.text
-    assert other.json()["username"] == new_collab_username
-
-    old_collab_login = client.post(
-        "/auth/login",
-        json={"username": collab["user"]["username"], "password": "senha1234"},
-    )
-    assert old_collab_login.status_code == 401
-
-    new_collab_login = client.post(
-        "/auth/login",
-        json={"username": new_collab_username, "password": "senha1234"},
-    )
-    assert new_collab_login.status_code == 200
-
-    own = client.patch(
-        f"/users/{admin['user']['id']}",
-        json={"username": new_admin_username},
-        headers=auth_header(admin["access_token"]),
-    )
-    assert own.status_code == 200, own.text
-    assert own.json()["username"] == new_admin_username
-
-    own_login = client.post(
-        "/auth/login",
-        json={"username": new_admin_username, "password": "senha1234"},
-    )
-    assert own_login.status_code == 200
+    fake_authenticator.people[admin["user"]["cpf"]]["auth_version"] += 1
+    assert client.post("/auth/refresh", json={"refresh_token": admin["refresh_token"]}).status_code == 401

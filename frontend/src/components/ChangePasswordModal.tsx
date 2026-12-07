@@ -1,7 +1,6 @@
 import { type FormEvent, useState } from 'react'
 
 import { changePassword } from '../api/auth'
-import { updateUser } from '../api/users'
 import { Field } from './Field'
 import { ErrorAlert } from './ErrorAlert'
 import { PasswordField } from './PasswordField'
@@ -15,26 +14,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 
 interface ChangePasswordModalProps {
   open: boolean
   onClose: () => void
   onChanged: () => Promise<void>
-  userId?: number
-  currentUsername?: string
-  canEditUsername?: boolean
 }
 
-export function ChangePasswordModal({
-  open,
-  onClose,
-  onChanged,
-  userId,
-  currentUsername = '',
-  canEditUsername = false,
-}: ChangePasswordModalProps) {
-  const [username, setUsername] = useState(currentUsername)
+export function ChangePasswordModal({ open, onClose, onChanged }: ChangePasswordModalProps) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -43,19 +30,7 @@ export function ChangePasswordModal({
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    const nextUsername = username.trim()
-    const usernameChanged = canEditUsername && nextUsername !== currentUsername.trim()
-    const wantsNewPassword = Boolean(newPassword || confirmPassword)
-
-    if (canEditUsername && !usernameChanged && !wantsNewPassword) {
-      setError('Altere o usuário de login ou a senha.')
-      return
-    }
-    if (wantsNewPassword && !currentPassword) {
-      setError('Informe a senha atual.')
-      return
-    }
-    if (wantsNewPassword && newPassword !== confirmPassword) {
+    if (newPassword !== confirmPassword) {
       setError('A confirmação não confere com a nova senha.')
       return
     }
@@ -63,15 +38,10 @@ export function ChangePasswordModal({
     setSaving(true)
     setError('')
     try {
-      if (usernameChanged && userId) {
-        await updateUser(userId, { username: nextUsername })
-      }
-      if (wantsNewPassword || !canEditUsername) {
-        await changePassword(currentPassword, newPassword)
-      }
+      await changePassword(currentPassword, newPassword)
       await onChanged()
     } catch (err) {
-      setError(getErrorMessage(err, 'Não foi possível salvar as alterações.'))
+      setError(getErrorMessage(err, 'Não foi possível alterar a senha.'))
       setSaving(false)
     }
   }
@@ -81,42 +51,28 @@ export function ChangePasswordModal({
       <DialogContent showCloseButton={false} className="gap-3">
         <form className="grid gap-3" onSubmit={(event) => void handleSubmit(event)}>
           <DialogHeader>
-            <DialogTitle className="text-[1.05rem] font-semibold">
-              {canEditUsername ? 'Minha conta' : 'Alterar senha'}
-            </DialogTitle>
+            <DialogTitle className="text-[1.05rem] font-semibold">Alterar senha</DialogTitle>
             <DialogDescription>
-              {canEditUsername
-                ? 'Altere seu usuário de login e/ou a senha. Depois de salvar, entre de novo.'
-                : 'Depois de salvar, você entra de novo com a senha nova.'}
+              A senha é a mesma do Auther. Depois de salvar, você entra de novo com a senha nova.
             </DialogDescription>
           </DialogHeader>
           {error && <ErrorAlert>{error}</ErrorAlert>}
-          {canEditUsername && (
-            <Field label="Usuário de login">
-              <Input
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                autoComplete="username"
-                minLength={3}
-                required
-              />
-            </Field>
-          )}
-          <Field label={`Senha atual${canEditUsername ? ' (se for mudar a senha)' : ''}`}>
+          <Field label="Senha atual">
             <PasswordField
               value={currentPassword}
               onChange={(event) => setCurrentPassword(event.target.value)}
               autoComplete="current-password"
-              required={!canEditUsername}
+              required
             />
           </Field>
-          <Field label={`Nova senha${canEditUsername ? ' (opcional)' : ''}`}>
+          <Field label="Nova senha">
             <PasswordField
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
               autoComplete="new-password"
               minLength={8}
-              required={!canEditUsername}
+              maxLength={72}
+              required
             />
           </Field>
           <Field label="Confirmar nova senha">
@@ -125,7 +81,8 @@ export function ChangePasswordModal({
               onChange={(event) => setConfirmPassword(event.target.value)}
               autoComplete="new-password"
               minLength={8}
-              required={!canEditUsername}
+              maxLength={72}
+              required
             />
           </Field>
           <DialogFooter className="mx-0 mb-0 flex-row justify-start gap-2.5 rounded-none border-0 bg-transparent p-0">
