@@ -5,8 +5,8 @@
 #
 # Caddy (um único domínio):
 #   tasker.zioncor.com.br        → tasker-web:80
-#   tasker.zioncor.com.br/api/*  → tasker-api:8000  (prefixo /api removido)
-#   tasker.zioncor.com.br/ws/*   → tasker-api:8000
+#   tasker.zioncor.com.br/api/*  → tasker-api:8002  (prefixo /api removido)
+#   tasker.zioncor.com.br/ws/*   → tasker-api:8002
 
 name: tasker
 
@@ -45,7 +45,7 @@ services:
       FRONTEND_URL: https://tasker.zioncor.com.br
       PUBLIC_APP_URL: https://tasker.zioncor.com.br
     expose:
-      - "8000"
+      - "8002"
     volumes:
       - uploads:/app/uploads
     depends_on:
@@ -57,7 +57,7 @@ services:
           "CMD",
           "python",
           "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health')",
         ]
       interval: 30s
       timeout: 10s

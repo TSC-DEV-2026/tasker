@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, FolderKanban, KeyRound, LogOut, Users } from 'lucide-react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Bell, FolderKanban, KeyRound, LayoutDashboard, LogOut, Users } from 'lucide-react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 
 import { ChangePasswordModal } from '../components/ChangePasswordModal'
@@ -26,10 +26,12 @@ function pageTitleFor(pathname: string) {
   return 'Projetos'
 }
 
+const headerButtonClass = 'h-8 gap-2 px-3 py-0 text-sm'
+
 function navClass({ isActive }: { isActive: boolean }) {
   return cn(
     'inline-flex items-center gap-2 text-sm',
-    isActive ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground',
+    isActive ? 'font-medium text-foreground' : 'text-muted-foreground',
   )
 }
 
@@ -44,6 +46,7 @@ export function AppLayout() {
   const pageTitle = pageTitleFor(location.pathname)
 
   const items: NavItem[] = [
+    { to: homePath(user?.role), label: 'Dashboard', icon: LayoutDashboard },
     { to: '/projects', label: 'Projetos', icon: FolderKanban, badge: unreadProjectCount },
     ...(user?.role === 'ADMIN' ? [{ to: '/users', label: 'Usuários', icon: Users }] : []),
   ]
@@ -86,13 +89,11 @@ export function AppLayout() {
     <div className="app-main flex min-h-svh flex-col">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
-          <Link to={homePath(user?.role)} className="font-semibold">
-            Tasker
-          </Link>
+          <span className="font-semibold">Tasker</span>
           {items.map((item) => {
             const Icon = item.icon
             return (
-              <NavLink key={item.to} to={item.to} className={navClass}>
+              <NavLink key={item.label} to={item.to} className={navClass}>
                 <Icon className="h-4 w-4" />
                 {item.label}
                 {item.badge && item.badge > 0 ? (
@@ -115,9 +116,10 @@ export function AppLayout() {
                 size="sm"
                 aria-expanded={soundOpen}
                 aria-label="Som de notificação"
+                className={headerButtonClass}
                 onClick={() => setSoundOpen((open) => !open)}
               >
-                <Bell className="h-4 w-4" />
+                <Bell className="size-4" />
               </Button>
               {soundOpen ? (
                 <div className="absolute right-0 z-30 mt-2 w-64 rounded-lg border border-border bg-card p-3 shadow-lg">
@@ -127,17 +129,17 @@ export function AppLayout() {
             </div>
             <button
               type="button"
-              className="inline-flex cursor-pointer items-center gap-1 text-muted-foreground hover:text-foreground"
+              className="inline-flex cursor-pointer items-center gap-1"
               onClick={() => setChangingPassword(true)}
             >
               <KeyRound className="h-4 w-4" />
               Senha
             </button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => void sair()}>
-              <LogOut className="h-4 w-4" />
+            <Button type="button" variant="ghost" size="sm" className={headerButtonClass} onClick={() => void sair()}>
+              <LogOut className="size-4" />
               Sair
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => void sairTodos()}>
+            <Button type="button" variant="ghost" size="sm" className={headerButtonClass} onClick={() => void sairTodos()}>
               Sair de todos
             </Button>
           </div>
