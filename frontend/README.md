@@ -1,6 +1,6 @@
-# WorkHub frontend
+# Tasker frontend
 
-Interface React do WorkHub.
+Interface React do Tasker.
 
 ```bash
 copy .env.example .env

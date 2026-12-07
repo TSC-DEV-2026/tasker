@@ -269,7 +269,7 @@ function StorageUsage({ overview }: { overview: Overview }) {
         </div>
         {level === 'ok' ? (
           <p className="text-muted-foreground">
-            Cota definida para o WorkHub ({quotaLabel}). Não reserva espaço no disco da VPS.
+            Cota definida para o Tasker ({quotaLabel}). Não reserva espaço no disco da VPS.
           </p>
         ) : (
           <p

@@ -9,7 +9,7 @@ from app.services.auth_service import AuthService
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Cria o primeiro administrador do WorkHub.")
+    parser = argparse.ArgumentParser(description="Cria o primeiro administrador do Tasker.")
     parser.add_argument("--name", help="Nome completo")
     parser.add_argument("--username", help="Nome de usuário")
     parser.add_argument("--password", help="Senha")
