@@ -1,4 +1,4 @@
-# WorkHub
+# Tasker
 
 Aplicação interna para comunicação entre equipes e gerenciamento simples de tarefas.
 
@@ -21,7 +21,7 @@ O MVP inclui:
 ## Estrutura
 
 ```text
-workhub/
+tasker/
 ├── backend/                 API FastAPI, migrations e testes
 ├── frontend/                Interface React
 ├── docker-compose.dev.yml   PostgreSQL local

@@ -173,7 +173,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         ...unreadRef.current,
         [message.project_id]: (unreadRef.current[message.project_id] ?? 0) + 1,
       })
-      notifyIncomingMessage(event.project_name || 'WorkHub', message)
+      notifyIncomingMessage(event.project_name || 'Tasker', message)
     },
   })
 
@@ -188,9 +188,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   )
 
   useEffect(() => {
-    document.title = unreadProjectCount > 0 ? `(${unreadProjectCount}) WorkHub` : 'WorkHub'
+    document.title = unreadProjectCount > 0 ? `(${unreadProjectCount}) Tasker` : 'Tasker'
     return () => {
-      document.title = 'WorkHub'
+      document.title = 'Tasker'
     }
   }, [unreadProjectCount])
 

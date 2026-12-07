@@ -1,6 +1,6 @@
-# WorkHub backend
+# Tasker backend
 
-API FastAPI do WorkHub.
+API FastAPI do Tasker.
 
 ```bash
 copy .env.example .env

@@ -9,7 +9,7 @@ from app.services.auth_service import AuthService
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Redefine a senha de um usuário do WorkHub.")
+    parser = argparse.ArgumentParser(description="Redefine a senha de um usuário do Tasker.")
     parser.add_argument("--username", help="Nome de usuário")
     parser.add_argument("--password", help="Nova senha")
     args = parser.parse_args()

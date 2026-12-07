@@ -14,7 +14,7 @@ settings = get_settings()
 configure_logging()
 
 app = FastAPI(
-    title="WorkHub",
+    title="Tasker",
     version="0.1.0",
     docs_url="/docs",
     redoc_url="/redoc",
