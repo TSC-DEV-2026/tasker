@@ -108,7 +108,7 @@ export function DashboardPage() {
               key={project.id}
               className={cn(
                 'relative grid min-h-[168px] content-start overflow-hidden transition-[border-color,background] duration-150',
-                'hover:border-[rgb(8_77_110/0.28)] hover:bg-[linear-gradient(180deg,rgb(8_77_110/0.05),transparent_40%),var(--card)]',
+                'hover:border-primary/30 hover:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--primary)_5%,transparent),transparent_40%),var(--card)]',
               )}
             >
               <Link to={`/projects/${project.id}`} className="text-inherit no-underline">
@@ -119,7 +119,7 @@ export function DashboardPage() {
                     </Badge>
                   )}
                   <span
-                    className="mb-[0.7rem] grid size-[38px] place-items-center rounded-[10px] border border-[rgb(8_77_110/0.16)] bg-[rgb(8_77_110/0.08)] font-extrabold text-primary"
+                    className="mb-[0.7rem] grid size-[38px] place-items-center rounded-md border border-primary/15 bg-primary/10 font-extrabold text-primary"
                     aria-hidden="true"
                   >
                     {project.name.slice(0, 1).toUpperCase()}
@@ -128,7 +128,7 @@ export function DashboardPage() {
                   {project.is_general && (
                     <Badge
                       variant="secondary"
-                      className="mt-1 w-fit rounded-full border border-[rgb(8_77_110/0.18)] bg-[rgb(8_77_110/0.08)] px-[0.7rem] py-[0.22rem] text-[0.78rem] font-semibold text-primary"
+                      className="mt-1 w-fit rounded-full border border-primary/20 bg-primary/10 px-[0.7rem] py-[0.22rem] text-[0.78rem] font-semibold text-primary"
                     >
                       Canal
                     </Badge>
@@ -136,7 +136,7 @@ export function DashboardPage() {
                   <p className="text-muted-foreground">{project.description || 'Sem descrição'}</p>
                   <Badge
                     variant="secondary"
-                    className="mt-[0.85rem] w-fit rounded-full border border-[rgb(8_77_110/0.18)] bg-[rgb(8_77_110/0.08)] px-[0.7rem] py-[0.22rem] text-[0.78rem] font-semibold text-primary"
+                    className="mt-[0.85rem] w-fit rounded-full border border-primary/20 bg-primary/10 px-[0.7rem] py-[0.22rem] text-[0.78rem] font-semibold text-primary"
                   >
                     {project.member_count} {project.member_count === 1 ? 'membro' : 'membros'}
                   </Badge>

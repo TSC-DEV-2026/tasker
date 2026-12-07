@@ -41,7 +41,6 @@ class ProjectMemberPublic(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     user_id: int
-    username: str
     name: str
     joined_at: datetime
 
@@ -60,7 +59,6 @@ class OverviewProject(BaseModel):
 class OverviewContributor(BaseModel):
     user_id: int
     name: str
-    username: str
     todo: int
     in_progress: int
     done: int

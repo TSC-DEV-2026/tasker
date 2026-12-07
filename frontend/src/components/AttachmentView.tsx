@@ -60,14 +60,14 @@ export function AttachmentView({
         <button
           type="button"
           className={cn(
-            'my-[0.45rem] block max-w-[260px] cursor-zoom-in rounded-[10px] p-0',
+            'my-[0.45rem] block max-w-[260px] cursor-zoom-in rounded-md p-0',
             imageClassName,
           )}
           title="Ampliar imagem"
           aria-label={`Ampliar ${name}`}
           onClick={() => setPreview(true)}
         >
-          <img className="block max-w-[260px] rounded-[10px]" src={objectUrl} alt={name} />
+          <img className="block max-w-[260px] rounded-md" src={objectUrl} alt={name} />
         </button>
         <ImagePreviewDialog name={name} objectUrl={objectUrl} open={preview} onOpenChange={setPreview} />
       </>
@@ -131,7 +131,7 @@ function ImagePreviewDialog({
         <img
           src={objectUrl}
           alt={name}
-          className="max-h-[80vh] w-full rounded-[10px] object-contain"
+          className="max-h-[80vh] w-full rounded-md object-contain"
         />
       </DialogContent>
     </Dialog>

@@ -813,7 +813,7 @@ function TaskCard({
   return (
     <article
       className={cn(
-        'mb-2 grid gap-1 rounded-[12px] border border-border bg-card px-3 py-2.5 hover:border-[rgb(8_77_110/0.28)]',
+        'mb-2 grid gap-1 rounded-lg border border-border bg-card px-3 py-2.5 hover:border-primary/30',
         canManage ? 'cursor-grab' : 'cursor-default',
         dragging && 'cursor-grabbing opacity-45',
         dropEdge === 'before' && 'shadow-[0_-3px_0_var(--primary)]',

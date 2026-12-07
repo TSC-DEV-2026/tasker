@@ -6,7 +6,9 @@ import { AuthProvider } from './contexts/AuthContext'
 import { NotificationsProvider } from './contexts/NotificationsContext'
 import { AppLayout } from './layouts/AppLayout'
 import { DashboardPage } from './pages/Dashboard/DashboardPage'
+import { ForgotPasswordPage } from './pages/ForgotPassword/ForgotPasswordPage'
 import { LoginPage } from './pages/Login/LoginPage'
+import { ResetPasswordPage } from './pages/ResetPassword/ResetPasswordPage'
 import { OverviewPage } from './pages/Overview/OverviewPage'
 import { ProjectPage } from './pages/Project/ProjectPage'
 import { UsersPage } from './pages/Users/UsersPage'
@@ -24,7 +26,9 @@ export default function App() {
         <Routes>
           <Route element={<GuestRoute />}>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           </Route>
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route element={<ProtectedRoute />}>
             <Route
               element={

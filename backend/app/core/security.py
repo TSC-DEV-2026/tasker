@@ -3,28 +3,17 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any
 import jwt
-from pwdlib import PasswordHash
 
 from app.core.config import get_settings
 
-password_hasher = PasswordHash.recommended()
-
 ALGORITHM = "HS256"
-MIN_PASSWORD_LENGTH = 8
 
 
-def hash_password(password: str) -> str:
-    return password_hasher.hash(password)
+def normalize_cpf(value: str) -> str:
+    return "".join(char for char in value if char.isdigit())
 
 
-def verify_password(password: str, password_hash: str) -> bool:
-    try:
-        return password_hasher.verify(password, password_hash)
-    except Exception:
-        return False
-
-
-def create_access_token(user_id: int, role: str) -> str:
+def create_access_token(user_id: int, role: str, token_version: int) -> str:
     settings = get_settings()
     expire = datetime.now(timezone.utc) + timedelta(
         minutes=settings.access_token_expire_minutes
@@ -32,6 +21,7 @@ def create_access_token(user_id: int, role: str) -> str:
     payload: dict[str, Any] = {
         "sub": str(user_id),
         "role": role,
+        "ver": token_version,
         "type": "access",
         "exp": expire,
     }

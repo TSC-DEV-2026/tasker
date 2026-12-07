@@ -110,7 +110,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 alembic upgrade head
-python -m app.scripts.create_admin --name "Administrador" --username admin --organization "Minha empresa" --password "sua-senha-segura"
+python -m app.scripts.create_admin --name "Administrador" --cpf 00000000000 --email admin@exemplo.com --organization "Minha empresa"
 uvicorn main:app --reload --host 0.0.0.0
 ```
 
@@ -122,13 +122,14 @@ Se o banco já está na `001_initial`, rode `alembic upgrade head` para aplicar 
 
 O script de admin também aceita entrada interativa se os argumentos forem omitidos.
 
-Não existe senha de administrador hardcoded.
+### Login pelo Auther
 
-Para redefinir a senha de um usuário (incluindo o admin):
+O Tasker não guarda senha. O login é CPF e senha, conferidos no Auther (`AUTHENTICATOR_BASE_URL` + `AUTHENTICATOR_API_KEY` no `backend/.env`). Cada usuário do Tasker tem o `cpf` e o `person_id` da pessoa no Auther.
 
-```bash
-python -m app.scripts.reset_password --username admin --password "nova-senha-segura"
-```
+- Cadastrar usuário (admin ou `create_admin`): se o CPF já existe no Auther, a pessoa entra com a senha que já tem; se não existe, informe o e-mail e o Auther manda o convite para definir a senha
+- Esqueci a senha, definir senha e trocar senha passam pelo Auther. A origem `PUBLIC_APP_URL` precisa estar no `REDIRECT_ALLOWLIST` do Auther
+- **Sair** encerra só este aparelho. **Sair de todos** encerra todas as sessões do usuário no Tasker
+- Desativar o usuário, trocar a senha ou desativar a pessoa no Auther derruba as sessões abertas
 
 ### Frontend
 
@@ -199,7 +200,7 @@ Os dois computadores precisam estar na mesma rede. Se não abrir, libere as port
 
 Os testes de regras críticas exigem `DATABASE_URL` apontando para PostgreSQL.
 
-Eles criam usuários com prefixo `wh_` (não apagam o banco). Use um banco de desenvolvimento/teste, não produção.
+Eles criam usuários com nome `Admin <id>` / `Colaborador <id>` (não apagam o banco). Use um banco de desenvolvimento/teste, não produção. O Auther é simulado nos testes.
 
 ```bash
 cd backend
@@ -222,9 +223,9 @@ Cobertura mínima:
 - projetos mantêm a ordem de criação
 - administrador edita e exclui projeto
 - colaborador não edita nem exclui projeto
-- username único
-- alteração da própria senha
-- administrador altera senha de outro usuário
+- CPF único
+- alteração da própria senha (pelo Auther)
+- sair e sair de todos
 - admin cria organização automaticamente
 - usuários criados entram na organização do admin
 - admin não lista usuários de outra organização
