@@ -32,8 +32,8 @@ export function LoginPage() {
 
   return (
     <PublicFrame title="Entrar">
-      <form className="space-y-4" onSubmit={onSubmit}>
-        <div className="space-y-2">
+      <form className="flex flex-col gap-4" onSubmit={onSubmit}>
+        <div className="flex flex-col gap-2">
           <AuthLabel htmlFor="cpf">CPF</AuthLabel>
           <AuthInput
             id="cpf"
@@ -46,7 +46,7 @@ export function LoginPage() {
             required
           />
         </div>
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <AuthLabel htmlFor="password">Senha</AuthLabel>
           <AuthInput
             id="password"

@@ -28,8 +28,8 @@ export function ForgotPasswordPage() {
 
   return (
     <PublicFrame title="Esqueci a senha">
-      <form className="space-y-4" onSubmit={onSubmit}>
-        <div className="space-y-2">
+      <form className="flex flex-col gap-4" onSubmit={onSubmit}>
+        <div className="flex flex-col gap-2">
           <AuthLabel htmlFor="email">E-mail</AuthLabel>
           <AuthInput
             id="email"

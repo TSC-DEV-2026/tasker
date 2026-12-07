@@ -45,8 +45,8 @@ export function ResetPasswordPage() {
 
   return (
     <PublicFrame title="Definir senha">
-      <form className="space-y-4" onSubmit={onSubmit}>
-        <div className="space-y-2">
+      <form className="flex flex-col gap-4" onSubmit={onSubmit}>
+        <div className="flex flex-col gap-2">
           <AuthLabel htmlFor="password">Senha nova</AuthLabel>
           <AuthInput
             id="password"
@@ -59,7 +59,7 @@ export function ResetPasswordPage() {
             required
           />
         </div>
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <AuthLabel htmlFor="confirm">Confirmar senha</AuthLabel>
           <AuthInput
             id="confirm"
